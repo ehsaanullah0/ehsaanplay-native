@@ -30,6 +30,7 @@ import com.ehsaan.play.feature.lists.view.ViewListScreen
 import com.ehsaan.play.feature.person.PersonScreen
 import com.ehsaan.play.feature.search.SearchScreen
 import com.ehsaan.play.feature.search.SearchType
+import com.ehsaan.play.feature.setting.ChangelogScreen
 import com.ehsaan.play.feature.setting.SettingsScreen
 import com.ehsaan.play.feature.tv.detail.TvDetailsScreen
 
@@ -74,6 +75,11 @@ fun AppNavHost(
                 NavRoutes.SETTINGS
             ) {
                 SettingsScreen(navController)
+            }
+            composable(
+                NavRoutes.CHANGELOG
+            ) {
+                ChangelogScreen(navController)
             }
             composable(
                 route = "${NavRoutes.MOVIE_DETAIL_SCREEN}/{id}",

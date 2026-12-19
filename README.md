@@ -4,17 +4,17 @@ A native Kotlin & Jetpack Compose movie and TV series watchlist tracker (`com.eh
 
 ## Download
 
-Download the latest signed universal compressed release APK (~4.82 MB, R8 minified & resource-shrunk) from the **[Releases](https://github.com/ehsaanullah0/ehsaanplay-native/releases/latest)** section.
+Download the latest signed universal compressed release APK from the **[Releases](https://github.com/ehsaanullah0/ehsaanplay-native/releases/latest)** section.
 
-## What's Changed
+## What's New in v1.9.0
 
-- **New identity & package**: Renamed app to **Ehsaanplay** with package name `com.ehsaan.play`.
-- **Redesigned Home screen**:
-  - **Your library** summary card with dynamic pill counters (`Saved`, `In progress`, `Watched`, `Favorites`).
-  - **Recently added** horizontal poster carousel (`Your latest additions to Ehsaanplay`).
-- **Custom launcher icon**: Properly padded adaptive & legacy PNG icons across `mdpi`–`xxxhdpi` with `#D0B4F8` background so the icon is not cropped or zoomed.
-- **Separate release signing**: Signed with its own release keystore (`app/ehsaanplay-release.jks`, alias `ehsaanplay`).
-- **Build upgrades**: Updated Gradle wrapper to `9.3.1` (for AGP `9.1.0`) and enabled `isMinifyEnabled = true` and `isShrinkResources = true` for smaller APK size.
+- **AMOLED black mode**: Toggle pure black surfaces in dark mode from Settings.
+- **Custom API keys**: Optional TMDB API key and OMDb (fallback) API key input boxes in Settings.
+- **Episodes & Seasons grid**: Replaced the carousel with a clean 2-column episode grid showing episode numbers, season/episode counts, checkmarks, and a **Mark All** action.
+- **Separated circular action button**: Moved the circular search/`+` button out beside the bottom navigation pill.
+- **More adaptive app icon**: Reduced foreground scale to 48% so the icon sits cleanly inside every launcher mask without cropping or zooming.
+- **What's New changelog**: Added a full-screen changelog screen accessible from Settings.
+- **Profile footer**: Added avatar and `"make with love by csehsaan"` tagline at the bottom of Settings.
 
 ## Building from Source
 

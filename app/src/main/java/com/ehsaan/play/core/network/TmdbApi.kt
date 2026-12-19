@@ -208,8 +208,10 @@ interface TmdbApi {
             }
             val auth = Interceptor { chain ->
                 val original = chain.request()
+                val customKey = com.ehsaan.play.core.prefs.AppPrefs.customTmdbApiKeyValue()
+                val apiKey = customKey.ifBlank { BuildConfig.TMDB_API_KEY }
                 val newUrl = original.url.newBuilder()
-                    .addQueryParameter("api_key", BuildConfig.TMDB_API_KEY)
+                    .addQueryParameter("api_key", apiKey)
                     .build()
                 val request = original.newBuilder().url(newUrl).build()
                 chain.proceed(request)

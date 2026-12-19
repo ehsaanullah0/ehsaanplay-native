@@ -5,6 +5,7 @@ import com.ehsaan.play.feature.search.SearchType
 object NavRoutes {
     const val MAIN = "main"
     const val SETTINGS = "settings"
+    const val CHANGELOG = "changelog"
     const val SEARCH = "search"
 
     const val LISTS_SCREEN = "lists_screen"

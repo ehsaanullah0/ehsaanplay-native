@@ -61,6 +61,7 @@ fun WatchMasterApp() {
             darkTheme = appTheme,
             themeVariantType = prefs.themeVariant,
             dynamicColor = prefs.useDynamicColor,
+            amoledBlack = prefs.isAmoledBlack,
             seedColor = Color(prefs.themeColor.toColorInt())
         ) {
             AppNavHost(

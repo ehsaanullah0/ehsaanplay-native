@@ -9,6 +9,7 @@ import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -35,7 +37,6 @@ import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -43,10 +44,10 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.navigation.NavController
 import com.ehsaan.play.R
+import com.ehsaan.play.core.ui.components.Symbol
 import com.ehsaan.play.core.ui.components.Tooltip
 import com.ehsaan.play.core.ui.navigation.NavRoutes
 import com.ehsaan.play.feature.search.SearchType
-import com.ehsaan.play.core.ui.components.Symbol
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -69,112 +70,114 @@ fun MainFloatingToolbar(
     )
 
     val colorScheme = MaterialTheme.colorScheme
-
     val systemInsets = WindowInsets.systemBars.asPaddingValues()
 
     Box(
-        Modifier
+        modifier = Modifier
             .fillMaxWidth()
-
+            .padding(
+                top = ScreenOffset,
+                bottom = systemInsets.calculateBottomPadding() + ScreenOffset
+            )
+            .zIndex(1f),
+        contentAlignment = Alignment.BottomCenter
     ) {
-        HorizontalFloatingToolbar(
-            expandedShadowElevation = 1.dp,
-
-            scrollBehavior = scrollBehavior,
-            modifier = Modifier
-                .padding(
-                    top = ScreenOffset,
-                    bottom = systemInsets.calculateBottomPadding()
-                            + ScreenOffset
-                )
-                .align(Alignment.BottomCenter)
-                .zIndex(1f),
-            colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
-            expanded = true,
-            content = {
-
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-
-                    labelList.forEachIndexed { index, label ->
-                        Tooltip(
-                            label,
-                            preferredPosition = TooltipAnchorPosition.Above,
-                            spacing = 10.dp
-                        ) {
-                            ToggleButton(
-                                modifier = Modifier.height(48.dp),
-                                checked = selectedItem == index,
-                                onCheckedChange = { onItemSelected(index) },
-                                shapes = ToggleButtonDefaults.shapes(
-                                    CircleShape,
-                                    CircleShape,
-                                    CircleShape
-                                ),
-                                colors = ToggleButtonDefaults.toggleButtonColors(
-                                    containerColor = Color.Transparent,
-                                    checkedContainerColor = colorScheme.surfaceContainer
-                                ),
-
-                                ) {
-                                Crossfade(selectedItem == index) {
-                                    if (it) Symbol(
-                                        selectedIcons[index],
-                                        color = colorScheme.onSurface
-                                    ) else Symbol(
-                                        unSelectedIcons[index],
-                                        color = colorScheme.onPrimaryContainer
-                                    )
-                                }
-                                AnimatedVisibility(
-                                    visible = selectedItem == index,
-                                    enter = expandHorizontally(motionScheme.defaultSpatialSpec()),
-                                    exit = shrinkHorizontally(motionScheme.defaultSpatialSpec())
-                                ) {
-                                    Text(
-                                        text = label,
-                                        fontSize = 16.sp,
-                                        lineHeight = 24.sp,
-                                        maxLines = 1,
-                                        softWrap = false,
-                                        overflow = TextOverflow.Clip,
-                                        color = if (selectedItem == index) colorScheme.onSurface else colorScheme.onPrimaryContainer,
-                                        modifier = Modifier.padding(start = ButtonDefaults.IconSpacing)
-                                    )
-                                }
-                            }
-                        }
-                    }
-                    Tooltip(
-                        if (selectedItem == 1) "Add movie" else "Add tv series",
-                        preferredPosition = TooltipAnchorPosition.Above,
-                        spacing = 10.dp
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            HorizontalFloatingToolbar(
+                expandedShadowElevation = 1.dp,
+                scrollBehavior = scrollBehavior,
+                colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
+                expanded = true,
+                content = {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        AnimatedVisibility(
-                            modifier = Modifier.clip(CircleShape),
-                            visible = selectedItem != 0,
-                            enter = fadeIn() + expandHorizontally(),
-                            exit = fadeOut() + shrinkHorizontally()
-                        ) {
-                            FilledIconButton(
-                                modifier = Modifier.size(48.dp),
-                                colors = IconButtonDefaults.iconButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.onPrimaryContainer
-                                ),
-                                onClick = {
-                                    navController.navigate(NavRoutes.search(if (selectedItem == 1) SearchType.MOVIE else SearchType.TV))
-                                },
+                        labelList.forEachIndexed { index, label ->
+                            Tooltip(
+                                label,
+                                preferredPosition = TooltipAnchorPosition.Above,
+                                spacing = 10.dp
                             ) {
-                                Symbol(
-                                    R.drawable.add_24px,
-                                    color = colorScheme.primaryContainer
-                                )
+                                ToggleButton(
+                                    modifier = Modifier.height(48.dp),
+                                    checked = selectedItem == index,
+                                    onCheckedChange = { onItemSelected(index) },
+                                    shapes = ToggleButtonDefaults.shapes(
+                                        CircleShape,
+                                        CircleShape,
+                                        CircleShape
+                                    ),
+                                    colors = ToggleButtonDefaults.toggleButtonColors(
+                                        containerColor = Color.Transparent,
+                                        checkedContainerColor = colorScheme.surfaceContainer
+                                    ),
+                                ) {
+                                    Crossfade(selectedItem == index, label = "nav_icon") {
+                                        if (it) Symbol(
+                                            selectedIcons[index],
+                                            color = colorScheme.onSurface
+                                        ) else Symbol(
+                                            unSelectedIcons[index],
+                                            color = colorScheme.onPrimaryContainer
+                                        )
+                                    }
+                                    AnimatedVisibility(
+                                        visible = selectedItem == index,
+                                        enter = expandHorizontally(motionScheme.defaultSpatialSpec()),
+                                        exit = shrinkHorizontally(motionScheme.defaultSpatialSpec())
+                                    ) {
+                                        Text(
+                                            text = label,
+                                            fontSize = 16.sp,
+                                            lineHeight = 24.sp,
+                                            maxLines = 1,
+                                            softWrap = false,
+                                            overflow = TextOverflow.Clip,
+                                            color = if (selectedItem == index) colorScheme.onSurface else colorScheme.onPrimaryContainer,
+                                            modifier = Modifier.padding(start = ButtonDefaults.IconSpacing)
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
+                },
+            )
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            // Separate circular + / search button beside the navigation pill
+            Tooltip(
+                if (selectedItem == 0) "Search" else if (selectedItem == 1) "Add movie" else "Add tv series",
+                preferredPosition = TooltipAnchorPosition.Above,
+                spacing = 10.dp
+            ) {
+                FilledIconButton(
+                    modifier = Modifier.size(56.dp),
+                    shape = CircleShape,
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = colorScheme.primaryContainer,
+                        contentColor = colorScheme.onPrimaryContainer
+                    ),
+                    onClick = {
+                        val type = when (selectedItem) {
+                            1 -> SearchType.MOVIE
+                            2 -> SearchType.TV
+                            else -> SearchType.MULTI
+                        }
+                        navController.navigate(NavRoutes.search(type))
+                    },
+                ) {
+                    Symbol(
+                        if (selectedItem == 0) R.drawable.search_24px else R.drawable.add_24px,
+                        color = colorScheme.onPrimaryContainer,
+                        size = 24.dp
+                    )
                 }
-            },
-        )
+            }
+        }
     }
 }

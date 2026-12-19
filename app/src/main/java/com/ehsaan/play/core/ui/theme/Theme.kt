@@ -36,10 +36,11 @@ fun WatchMasterTheme(
     seedColor: Color = Color.Green,
     themeVariantType: ThemeVariantType,
     dynamicColor: Boolean = false,
+    amoledBlack: Boolean = false,
     applySystemUi: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
+    val baseColorScheme = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
@@ -53,6 +54,21 @@ fun WatchMasterTheme(
                 style = themeVariantType.paletteStyle,
             )
         }
+    }
+
+    val colorScheme = if (darkTheme && amoledBlack) {
+        baseColorScheme.copy(
+            background = Color.Black,
+            surface = Color.Black,
+            surfaceDim = Color.Black,
+            surfaceContainerLowest = Color.Black,
+            surfaceContainerLow = Color(0xFF0A0A0A),
+            surfaceContainer = Color.Black,
+            surfaceContainerHigh = Color(0xFF121212),
+            surfaceContainerHighest = Color(0xFF1A1A1A),
+        )
+    } else {
+        baseColorScheme
     }
 
     val view = LocalView.current

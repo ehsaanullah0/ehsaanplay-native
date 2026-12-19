@@ -11,12 +11,16 @@ object AppPrefs {
     private val _themeColor = mutableStateOf("#2196f3")
     private val _isCustomTheme = mutableStateOf(false)
     private val _useDynamicColor = mutableStateOf(false)
-
+    private val _isAmoledBlack = mutableStateOf(false)
     private val _defaultTab = mutableStateOf("Home")
+    private val _customTmdbApiKey = mutableStateOf("")
+    private val _omdbApiKey = mutableStateOf("")
 
     private val _themeVariant =
         mutableStateOf(ThemeVariantType.EXPRESSIVE)
 
+    fun customTmdbApiKeyValue(): String = _customTmdbApiKey.value.trim()
+    fun omdbApiKeyValue(): String = _omdbApiKey.value.trim()
 
     fun initPrefs(context: Context) {
         PreferencesHelper.init(context)
@@ -26,6 +30,7 @@ object AppPrefs {
         _themeColor.value = PreferencesHelper.getString("theme_color") ?: "#2196f3"
         _isCustomTheme.value = PreferencesHelper.getBool("isCustomTheme") ?: false
         _useDynamicColor.value = PreferencesHelper.getBool("useDynamicColor") ?: false
+        _isAmoledBlack.value = PreferencesHelper.getBool("isAmoledBlack") ?: false
         _themeVariant.value =
             PreferencesHelper.getString("theme_variant")
                 ?.let {
@@ -33,11 +38,12 @@ object AppPrefs {
                 }
                 ?: ThemeVariantType.EXPRESSIVE
         _defaultTab.value = PreferencesHelper.getString("default_tab") ?: "Home"
+        _customTmdbApiKey.value = PreferencesHelper.getString("custom_tmdb_api_key") ?: ""
+        _omdbApiKey.value = PreferencesHelper.getString("omdb_api_key") ?: ""
     }
 
     @Composable
     fun state(): AppPrefsState = AppPrefsState(
-
         appTheme = _appTheme.value,
         setAppTheme = {
             _appTheme.value = it
@@ -62,6 +68,12 @@ object AppPrefs {
             PreferencesHelper.setBool("useDynamicColor", it)
         },
 
+        isAmoledBlack = _isAmoledBlack.value,
+        setAmoledBlack = {
+            _isAmoledBlack.value = it
+            PreferencesHelper.setBool("isAmoledBlack", it)
+        },
+
         themeVariant = _themeVariant.value,
         setThemeVariant = {
             _themeVariant.value = it
@@ -72,6 +84,18 @@ object AppPrefs {
         setDefaultTab = {
             _defaultTab.value = it
             PreferencesHelper.setString("default_tab", it)
+        },
+
+        customTmdbApiKey = _customTmdbApiKey.value,
+        setCustomTmdbApiKey = {
+            _customTmdbApiKey.value = it
+            PreferencesHelper.setString("custom_tmdb_api_key", it)
+        },
+
+        omdbApiKey = _omdbApiKey.value,
+        setOmdbApiKey = {
+            _omdbApiKey.value = it
+            PreferencesHelper.setString("omdb_api_key", it)
         }
     )
 }

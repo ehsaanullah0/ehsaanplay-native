@@ -15,9 +15,18 @@ data class AppPrefsState(
     val useDynamicColor: Boolean,
     val setDynamicColor: (Boolean) -> Unit,
 
+    val isAmoledBlack: Boolean,
+    val setAmoledBlack: (Boolean) -> Unit,
+
     val themeVariant: ThemeVariantType,
     val setThemeVariant: (ThemeVariantType) -> Unit,
 
     val defaultTab: String,
-    val setDefaultTab: (String) -> Unit
+    val setDefaultTab: (String) -> Unit,
+
+    val customTmdbApiKey: String,
+    val setCustomTmdbApiKey: (String) -> Unit,
+
+    val omdbApiKey: String,
+    val setOmdbApiKey: (String) -> Unit
 )
