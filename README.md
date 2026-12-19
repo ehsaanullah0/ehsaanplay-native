@@ -4,7 +4,7 @@ A native Kotlin & Jetpack Compose movie and TV series watchlist tracker (`com.eh
 
 ## Download
 
-- **[ehsaanplay-release.apk](./ehsaanplay-release.apk)** — Signed universal compressed release APK (~4.82 MB, R8 minified & resource-shrunk).
+Download the latest signed universal compressed release APK (~4.82 MB, R8 minified & resource-shrunk) from the **[Releases](https://github.com/ehsaanullah0/ehsaanplay-native/releases/latest)** section.
 
 ## What's Changed
 
