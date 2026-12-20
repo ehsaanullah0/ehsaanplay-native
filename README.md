@@ -6,13 +6,12 @@ A native Kotlin & Jetpack Compose movie and TV series watchlist tracker (`com.eh
 
 Download the latest signed universal compressed release APK from the **[Releases](https://github.com/ehsaanullah0/ehsaanplay-native/releases/latest)** section.
 
-## What's New in v1.1.0
+## What's New in v1.1.1
 
-- **Fixed built-in API search results**: Added ProGuard/R8 `-keep` rules for Gson/Retrofit DTOs so release builds preserve JSON field names and display search results properly.
-- **Combined Movie & TV search**: Search now opens in combined `MULTI` mode for both movies and TV series together.
-- **API Settings redesign & live Test button**: Matched the API section to standard Settings tiles, with dialogs for TMDB & OMDb (fallback) keys and live **Test** buttons.
-- **Ehsaanplay home header**: Replaced `"Home"` with `"Ehsaanplay"` at the top-left of the home screen.
-- **Varied changelog badge shapes**: Smaller (`42.dp`) badges with distinct shapes for each changelog item.
+- **TMDB search fix**: Switched API endpoint to `api.tmdb.org` (avoiding ISP timeouts) and verified live search results return `HTTP 200 OK`.
+- **In-app GitHub updater**: Added update check, auto-update toggle, and themed Material 3 install prompt directly from GitHub Releases.
+- **Material 3 Changelog**: Updated the **What's New** page to use dynamic Material 3 colors and shapes.
+- **Subtle animations & Reduce animations toggle**: Added smooth fade/slide animations with a toggle under **Settings → App looks**.
 
 ## Building from Source
 

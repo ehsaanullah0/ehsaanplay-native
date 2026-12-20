@@ -200,7 +200,7 @@ interface TmdbApi {
 
 
     companion object {
-        private const val BASE = "https://api.themoviedb.org/3/"
+        private const val BASE = "https://api.tmdb.org/3/"
 
         fun create(): TmdbApi {
             val logging = HttpLoggingInterceptor().apply {

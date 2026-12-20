@@ -1,5 +1,8 @@
 package com.ehsaan.play.feature.setting
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -25,6 +29,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,6 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.ehsaan.play.R
+import com.ehsaan.play.core.prefs.LocalAppPrefs
 import com.ehsaan.play.core.ui.components.NavigateUpBtn
 import com.ehsaan.play.core.ui.components.Symbol
 
@@ -41,9 +51,8 @@ private data class ChangelogItem(
     val title: String,
     val description: String,
     val icon: Int,
-    val badgeColor: Color,
     val badgeShape: Shape,
-    val iconTint: Color = Color.White
+    val colorPair: (ColorScheme) -> Pair<Color, Color>
 )
 
 private data class ChangelogVersion(
@@ -53,35 +62,54 @@ private data class ChangelogVersion(
 
 private val ehsaanplayChangelog = listOf(
     ChangelogVersion(
+        version = "v1.1.1",
+        items = listOf(
+            ChangelogItem(
+                title = "TMDB Endpoint Fix",
+                description = "Switched TMDB API host to api.tmdb.org to bypass ISP timeouts for faster search results.",
+                icon = R.drawable.search_24px,
+                badgeShape = CircleShape,
+                colorPair = { it.primaryContainer to it.onPrimaryContainer }
+            ),
+            ChangelogItem(
+                title = "In-App GitHub Updater",
+                description = "Added update check, auto-update toggle, and themed install prompt directly from GitHub Releases.",
+                icon = R.drawable.download_24px,
+                badgeShape = CutCornerShape(10.dp),
+                colorPair = { it.tertiaryContainer to it.onTertiaryContainer }
+            ),
+            ChangelogItem(
+                title = "Subtle UI Animations",
+                description = "Added smooth fade/slide animations across screens with a Reduce animations toggle in Settings.",
+                icon = R.drawable.star_24px,
+                badgeShape = RoundedCornerShape(topStart = 18.dp, bottomEnd = 18.dp, topEnd = 6.dp, bottomStart = 6.dp),
+                colorPair = { it.secondaryContainer to it.onSecondaryContainer }
+            ),
+            ChangelogItem(
+                title = "Material Changelog Theme",
+                description = "Updated What's New to use dynamic Material 3 colors and shapes.",
+                icon = R.drawable.palette_24px,
+                badgeShape = RoundedCornerShape(12.dp),
+                colorPair = { it.primaryContainer to it.onPrimaryContainer }
+            )
+        )
+    ),
+    ChangelogVersion(
         version = "v1.1.0",
         items = listOf(
             ChangelogItem(
-                title = "Fixed Search & Combined Results",
-                description = "Fixed built-in API deserialization in release builds and combined Movie & TV search into one screen.",
+                title = "Combined Search & ProGuard Fix",
+                description = "Combined Movie & TV search into one screen and kept Gson DTOs in release builds.",
                 icon = R.drawable.search_24px,
-                badgeColor = Color(0xFF1E8E3E),
-                badgeShape = CircleShape
+                badgeShape = CircleShape,
+                colorPair = { it.secondaryContainer to it.onSecondaryContainer }
             ),
             ChangelogItem(
                 title = "Live API Key Tester",
                 description = "Redesigned the API section to match Settings with a live Test button for TMDB and OMDb keys.",
                 icon = R.drawable.settings_24px,
-                badgeColor = Color(0xFF0077B6),
-                badgeShape = CutCornerShape(10.dp)
-            ),
-            ChangelogItem(
-                title = "Ehsaanplay Home Branding",
-                description = "Updated the top-left header on the home screen to display Ehsaanplay.",
-                icon = R.drawable.home_filled_24px,
-                badgeColor = Color(0xFF6C63FF),
-                badgeShape = RoundedCornerShape(topStart = 18.dp, bottomEnd = 18.dp, topEnd = 6.dp, bottomStart = 6.dp)
-            ),
-            ChangelogItem(
-                title = "Varied Changelog Shapes",
-                description = "Compact, distinct badge shapes for each changelog entry.",
-                icon = R.drawable.star_24px,
-                badgeColor = Color(0xFF4F5D75),
-                badgeShape = RoundedCornerShape(12.dp)
+                badgeShape = CutCornerShape(10.dp),
+                colorPair = { it.tertiaryContainer to it.onTertiaryContainer }
             )
         )
     ),
@@ -89,37 +117,11 @@ private val ehsaanplayChangelog = listOf(
         version = "v1.9.0",
         items = listOf(
             ChangelogItem(
-                title = "AMOLED Black Mode",
-                description = "Added a true black toggle in Settings for deeper contrast on OLED displays.",
-                icon = R.drawable.palette_24px,
-                badgeColor = Color(0xFF1E8E3E),
-                badgeShape = CircleShape
-            ),
-            ChangelogItem(
-                title = "New Episodes & Seasons Grid",
-                description = "Replaced the carousel with a clean 2-column episode grid with counts and Mark All.",
+                title = "AMOLED Black & Episodes Grid",
+                description = "Added pure black OLED toggle, 2-column Episodes & Seasons grid, and separated circular action button.",
                 icon = R.drawable.tv_24px,
-                badgeColor = Color(0xFF6C63FF),
-                badgeShape = CutCornerShape(10.dp)
-            ),
-            ChangelogItem(
-                title = "Separated Circular Action Button",
-                description = "Separated the circular search/add button from the bottom navigation pill.",
-                icon = R.drawable.add_24px,
-                badgeColor = Color(0xFF4F5D75),
-                badgeShape = RoundedCornerShape(topStart = 18.dp, bottomEnd = 18.dp, topEnd = 6.dp, bottomStart = 6.dp)
-            )
-        )
-    ),
-    ChangelogVersion(
-        version = "v1.8.0",
-        items = listOf(
-            ChangelogItem(
-                title = "Ehsaanplay Identity",
-                description = "Rebranded the app to Ehsaanplay with package name com.ehsaan.play.",
-                icon = R.drawable.movie_24px,
-                badgeColor = Color(0xFF2E7D32),
-                badgeShape = RoundedCornerShape(12.dp)
+                badgeShape = RoundedCornerShape(12.dp),
+                colorPair = { it.primaryContainer to it.onPrimaryContainer }
             )
         )
     )
@@ -128,101 +130,112 @@ private val ehsaanplayChangelog = listOf(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChangelogScreen(navController: NavController) {
+    val colorScheme = MaterialTheme.colorScheme
+    val reduceAnimations = LocalAppPrefs.current.reduceAnimations
+    var visible by remember { mutableStateOf(reduceAnimations) }
+    LaunchedEffect(Unit) { visible = true }
+
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        containerColor = colorScheme.surfaceContainer,
         topBar = {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer
+                    containerColor = colorScheme.surfaceContainer
                 ),
                 title = {},
                 navigationIcon = { NavigateUpBtn(navController) }
             )
         }
     ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(paddingValues)
-                .padding(horizontal = 20.dp)
+        AnimatedVisibility(
+            visible = visible,
+            enter = if (reduceAnimations) fadeIn() else fadeIn() + slideInVertically { it / 16 }
         ) {
-            Text(
-                text = "What's New",
-                style = MaterialTheme.typography.displaySmall,
-                fontWeight = FontWeight.Normal,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(
-                text = "See recent features and improvements",
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            ehsaanplayChangelog.forEach { release ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(paddingValues)
+                    .padding(horizontal = 20.dp)
+            ) {
                 Text(
-                    text = release.version,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFF4CAF50)
+                    text = "What's New",
+                    style = MaterialTheme.typography.displaySmall,
+                    fontWeight = FontWeight.Normal,
+                    color = colorScheme.onSurface
                 )
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = "See recent features and improvements",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = colorScheme.onSurfaceVariant
+                )
 
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    release.items.forEach { item ->
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(22.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(14.dp),
-                                verticalAlignment = Alignment.CenterVertically
+                Spacer(modifier = Modifier.height(24.dp))
+
+                ehsaanplayChangelog.forEach { release ->
+                    Text(
+                        text = release.version,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        release.items.forEach { item ->
+                            val (badgeBg, iconTint) = item.colorPair(colorScheme)
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = MaterialTheme.shapes.large,
+                                color = colorScheme.surfaceContainerHigh
                             ) {
-                                Box(
+                                Row(
                                     modifier = Modifier
-                                        .size(42.dp)
-                                        .clip(item.badgeShape)
-                                        .background(item.badgeColor),
-                                    contentAlignment = Alignment.Center
+                                        .fillMaxWidth()
+                                        .padding(14.dp),
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Symbol(
-                                        icon = item.icon,
-                                        color = item.iconTint,
-                                        size = 20.dp
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(14.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = item.title,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Medium,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Spacer(modifier = Modifier.height(2.dp))
-                                    Text(
-                                        text = item.description,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .size(42.dp)
+                                            .clip(item.badgeShape)
+                                            .background(badgeBg),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Symbol(
+                                            icon = item.icon,
+                                            color = iconTint,
+                                            size = 20.dp
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.width(14.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = item.title,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Medium,
+                                            color = colorScheme.onSurface
+                                        )
+                                        Spacer(modifier = Modifier.height(2.dp))
+                                        Text(
+                                            text = item.description,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = colorScheme.onSurfaceVariant
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
+
+                    Spacer(modifier = Modifier.height(24.dp))
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))
             }
-
-            Spacer(modifier = Modifier.height(24.dp))
         }
     }
 }

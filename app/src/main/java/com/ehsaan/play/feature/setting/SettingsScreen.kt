@@ -48,6 +48,7 @@ import com.ehsaan.play.core.ui.components.SettingsTileIcon
 import com.ehsaan.play.core.ui.components.TextAlertDialog
 import com.ehsaan.play.core.ui.navigation.NavRoutes
 import com.ehsaan.play.core.ui.snackbar.SnackbarManager
+import com.ehsaan.play.core.utils.AppUpdater
 import com.ehsaan.play.feature.setting.components.ColorPickerBtn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -148,6 +149,17 @@ fun SettingsScreen(navController: NavController) {
                             prefs.setDynamicColor(checked)
                         }
                     ),
+                    SettingTile.SwitchTile(
+                        leading = {
+                            SettingsTileIcon(R.drawable.refresh_24px)
+                        },
+                        title = "Reduce animations",
+                        description = "Minimize motion and screen transitions",
+                        checked = prefs.reduceAnimations,
+                        onCheckedChange = { checked ->
+                            prefs.setReduceAnimations(checked)
+                        }
+                    ),
                 ),
             )
             SettingSection(
@@ -192,7 +204,7 @@ fun SettingsScreen(navController: NavController) {
                             scope.launch {
                                 apiTestStatus = "Testing..."
                                 val tmdbKey = prefs.customTmdbApiKey.trim().ifBlank { BuildConfig.TMDB_API_KEY }
-                                val tmdbOk = testUrl("https://api.themoviedb.org/3/configuration?api_key=$tmdbKey")
+                                val tmdbOk = testUrl("https://api.tmdb.org/3/configuration?api_key=$tmdbKey")
                                 val omdbKey = prefs.omdbApiKey.trim()
                                 val omdbMsg = if (omdbKey.isBlank()) {
                                     "OMDb: skipped"
@@ -230,12 +242,48 @@ fun SettingsScreen(navController: NavController) {
             )
 
             SettingSection(
+                title = "Updates",
+                tiles = listOf(
+                    SettingTile.SwitchTile(
+                        leading = { SettingsTileIcon(R.drawable.download_24px) },
+                        title = "Auto-update check",
+                        description = "Prompt to install latest GitHub release on launch",
+                        checked = prefs.autoUpdateEnabled,
+                        onCheckedChange = { checked ->
+                            prefs.setAutoUpdateEnabled(checked)
+                        }
+                    ),
+                    SettingTile.ActionTile(
+                        leading = { SettingsTileIcon(R.drawable.refresh_24px) },
+                        title = "Check for updates",
+                        description = "Current version: ${BuildConfig.VERSION_NAME}",
+                        onClick = {
+                            scope.launch {
+                                SnackbarManager.show("Checking GitHub Releases...")
+                                val update = AppUpdater.checkForUpdate()
+                                if (update == null) {
+                                    SnackbarManager.show("You are on the latest version (${BuildConfig.VERSION_NAME})")
+                                } else {
+                                    SnackbarManager.show("Downloading ${update.versionTag}...")
+                                    AppUpdater.downloadAndInstall(
+                                        context = context,
+                                        downloadUrl = update.apkDownloadUrl,
+                                        onError = { msg -> SnackbarManager.show(msg) }
+                                    )
+                                }
+                            }
+                        }
+                    )
+                )
+            )
+
+            SettingSection(
                 title = "About",
                 tiles = listOf(
                     SettingTile.ActionTile(
                         leading = { SettingsTileIcon(R.drawable.star_24px) },
                         title = "What's new",
-                        description = "Version 1.1.0 changelog",
+                        description = "Version 1.1.1 changelog",
                         onClick = {
                             navController.navigate(NavRoutes.CHANGELOG)
                         }
@@ -297,7 +345,7 @@ fun SettingsScreen(navController: NavController) {
                 onClick = {
                     scope.launch {
                         val key = tmdbDraft.trim().ifBlank { BuildConfig.TMDB_API_KEY }
-                        val ok = testUrl("https://api.themoviedb.org/3/configuration?api_key=$key")
+                        val ok = testUrl("https://api.tmdb.org/3/configuration?api_key=$key")
                         SnackbarManager.show(if (ok) "TMDB API key is valid!" else "TMDB API key test failed")
                     }
                 },

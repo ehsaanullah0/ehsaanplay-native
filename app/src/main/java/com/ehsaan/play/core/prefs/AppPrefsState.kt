@@ -18,6 +18,12 @@ data class AppPrefsState(
     val isAmoledBlack: Boolean,
     val setAmoledBlack: (Boolean) -> Unit,
 
+    val reduceAnimations: Boolean,
+    val setReduceAnimations: (Boolean) -> Unit,
+
+    val autoUpdateEnabled: Boolean,
+    val setAutoUpdateEnabled: (Boolean) -> Unit,
+
     val themeVariant: ThemeVariantType,
     val setThemeVariant: (ThemeVariantType) -> Unit,
 

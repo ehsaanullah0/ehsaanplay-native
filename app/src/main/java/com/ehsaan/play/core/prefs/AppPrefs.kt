@@ -12,6 +12,8 @@ object AppPrefs {
     private val _isCustomTheme = mutableStateOf(false)
     private val _useDynamicColor = mutableStateOf(false)
     private val _isAmoledBlack = mutableStateOf(false)
+    private val _reduceAnimations = mutableStateOf(false)
+    private val _autoUpdateEnabled = mutableStateOf(true)
     private val _defaultTab = mutableStateOf("Home")
     private val _customTmdbApiKey = mutableStateOf("")
     private val _omdbApiKey = mutableStateOf("")
@@ -21,6 +23,7 @@ object AppPrefs {
 
     fun customTmdbApiKeyValue(): String = _customTmdbApiKey.value.trim()
     fun omdbApiKeyValue(): String = _omdbApiKey.value.trim()
+    fun reduceAnimationsValue(): Boolean = _reduceAnimations.value
 
     fun initPrefs(context: Context) {
         PreferencesHelper.init(context)
@@ -31,6 +34,8 @@ object AppPrefs {
         _isCustomTheme.value = PreferencesHelper.getBool("isCustomTheme") ?: false
         _useDynamicColor.value = PreferencesHelper.getBool("useDynamicColor") ?: false
         _isAmoledBlack.value = PreferencesHelper.getBool("isAmoledBlack") ?: false
+        _reduceAnimations.value = PreferencesHelper.getBool("reduceAnimations") ?: false
+        _autoUpdateEnabled.value = PreferencesHelper.getBool("autoUpdateEnabled") ?: true
         _themeVariant.value =
             PreferencesHelper.getString("theme_variant")
                 ?.let {
@@ -72,6 +77,18 @@ object AppPrefs {
         setAmoledBlack = {
             _isAmoledBlack.value = it
             PreferencesHelper.setBool("isAmoledBlack", it)
+        },
+
+        reduceAnimations = _reduceAnimations.value,
+        setReduceAnimations = {
+            _reduceAnimations.value = it
+            PreferencesHelper.setBool("reduceAnimations", it)
+        },
+
+        autoUpdateEnabled = _autoUpdateEnabled.value,
+        setAutoUpdateEnabled = {
+            _autoUpdateEnabled.value = it
+            PreferencesHelper.setBool("autoUpdateEnabled", it)
         },
 
         themeVariant = _themeVariant.value,
