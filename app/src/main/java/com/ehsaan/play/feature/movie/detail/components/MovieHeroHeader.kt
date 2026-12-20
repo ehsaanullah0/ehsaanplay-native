@@ -61,11 +61,17 @@ fun MovieHeroHeader(
             contentScale = ContentScale.Crop
         )
 
+        val favViewModel: com.ehsaan.play.feature.shared.WatchlistViewModel =
+            androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel()
         MediaDetailsScreenHeader(
             navController,
             isFinished,
             userRating,
-            onUpdateRating = onUpdateRating
+            onUpdateRating = onUpdateRating,
+            isFavorite = watchlistItem?.isFavorite == true,
+            onToggleFavorite = watchlistItem?.let { item ->
+                { favViewModel.setFavorite(item.id, !item.isFavorite) }
+            }
         )
 
         Box(

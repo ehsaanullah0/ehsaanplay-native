@@ -292,7 +292,7 @@ fun SettingsScreen(navController: NavController) {
                     SettingTile.ActionTile(
                         leading = { SettingsTileIcon(R.drawable.star_24px) },
                         title = "What's new",
-                        description = "Version 1.1.2 changelog",
+                        description = "Version 1.1.3 changelog",
                         onClick = {
                             navController.navigate(NavRoutes.CHANGELOG)
                         }

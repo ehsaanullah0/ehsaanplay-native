@@ -1,13 +1,24 @@
 package com.ehsaan.play.feature.movie.detail
 
 import android.util.Log
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingToolbarScrollBehavior
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.ui.text.font.FontWeight
+import com.ehsaan.play.core.utils.PreferencesHelper
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.LoadingIndicator
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -108,6 +119,62 @@ fun MovieDetailsContent(
                     MediaStatusSection(
                         status = watchlistItem.status,
                         onClick = { viewModel.showWatchProviderSheet(movieItem.watchProviders?.results["US"]) })
+                    val prefKey = "movie_progress_${watchlistItem.id}"
+                    var progressPct by remember(watchlistItem.id, isFinished) {
+                        val saved = PreferencesHelper.getString(prefKey)?.toFloatOrNull()
+                        mutableStateOf(if (isFinished) 100f else (saved ?: 0f))
+                    }
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        shape = RoundedCornerShape(22.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "Watch progress",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = "${progressPct.toInt()}%",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                            Slider(
+                                value = progressPct,
+                                onValueChange = { value ->
+                                    progressPct = value
+                                    PreferencesHelper.setString(prefKey, value.toInt().toString())
+                                },
+                                onValueChangeFinished = {
+                                    if (progressPct >= 99.5f) {
+                                        progressPct = 100f
+                                        PreferencesHelper.setString(prefKey, "100")
+                                        if (!isFinished) {
+                                            watchlistViewModel.finish(watchlistItem.id)
+                                            SnackbarManager.show("Marked as Watched!")
+                                        }
+                                    } else if (progressPct > 0f && watchlistItem.status == WatchStatus.WANT_TO_WATCH) {
+                                        watchlistViewModel.start(watchlistItem.id)
+                                    }
+                                },
+                                valueRange = 0f..100f,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    }
                     OverviewSection(movieItem.overview)
                     NotesSection(
                         watchlistItem.notes.isNullOrBlank(),

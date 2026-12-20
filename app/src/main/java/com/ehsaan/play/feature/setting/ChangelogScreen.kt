@@ -62,6 +62,58 @@ private data class ChangelogVersion(
 
 private val ehsaanplayChangelog = listOf(
     ChangelogVersion(
+        version = "v1.1.3",
+        items = listOf(
+            ChangelogItem(
+                title = "Favorite Heart Button Fixed",
+                description = "Wired the heart button into both Movie and TV detail headers opposite the back button.",
+                icon = R.drawable.favorite_24px,
+                badgeShape = CircleShape,
+                colorPair = { it.errorContainer to it.onErrorContainer }
+            ),
+            ChangelogItem(
+                title = "Movie Watch Progress Bar",
+                description = "Added a Material 3 0%–100% progress slider for movies that automatically marks them Watched at 100%.",
+                icon = R.drawable.movie_24px,
+                badgeShape = CutCornerShape(10.dp),
+                colorPair = { it.primaryContainer to it.onPrimaryContainer }
+            ),
+            ChangelogItem(
+                title = "2-Row Continue Watching Carousel",
+                description = "Continue Watching now scrolls horizontally with two stacked titles per column.",
+                icon = R.drawable.home_filled_24px,
+                badgeShape = RoundedCornerShape(topStart = 18.dp, bottomEnd = 18.dp, topEnd = 6.dp, bottomStart = 6.dp),
+                colorPair = { it.tertiaryContainer to it.onTertiaryContainer }
+            ),
+            ChangelogItem(
+                title = "Favorites Grid on Home",
+                description = "Moved Personal Favorites to the bottom of the Home screen in a 2-column watchlist card grid.",
+                icon = R.drawable.view_apps_24px,
+                badgeShape = RoundedCornerShape(12.dp),
+                colorPair = { it.secondaryContainer to it.onSecondaryContainer }
+            )
+        )
+    ),
+    ChangelogVersion(
+        version = "v1.1.2",
+        items = listOf(
+            ChangelogItem(
+                title = "Continue Watching & Favorites",
+                description = "Added Continue Watching with watched episode count and progress bar plus Personal Favorites on Home.",
+                icon = R.drawable.home_filled_24px,
+                badgeShape = CircleShape,
+                colorPair = { it.primaryContainer to it.onPrimaryContainer }
+            ),
+            ChangelogItem(
+                title = "Grid View Watchlist",
+                description = "Added a Settings toggle to display movies and series in a 2-column poster card grid.",
+                icon = R.drawable.view_apps_24px,
+                badgeShape = RoundedCornerShape(12.dp),
+                colorPair = { it.secondaryContainer to it.onSecondaryContainer }
+            )
+        )
+    ),
+    ChangelogVersion(
         version = "v1.1.1",
         items = listOf(
             ChangelogItem(

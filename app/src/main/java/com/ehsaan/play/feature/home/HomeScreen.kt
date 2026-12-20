@@ -44,7 +44,9 @@ import coil.compose.AsyncImage
 import com.ehsaan.play.R
 import com.ehsaan.play.core.ui.components.Symbol
 import com.ehsaan.play.core.ui.navigation.NavRoutes
+import com.ehsaan.play.core.utils.PreferencesHelper
 import com.ehsaan.play.data.local.entity.WatchlistItemEntity
+import com.ehsaan.play.feature.shared.media.components.WatchlistGridCard
 
 @Composable
 fun HomeScreen(
@@ -146,7 +148,7 @@ fun HomeScreen(
             }
         }
 
-        // Continue Watching section
+        // Continue Watching: horizontally scrollable, 2 stacked titles per column
         if (uiState.continueWatching.isNotEmpty()) {
             Spacer(modifier = Modifier.height(28.dp))
             Text(
@@ -163,61 +165,33 @@ fun HomeScreen(
             )
             Spacer(modifier = Modifier.height(14.dp))
 
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                uiState.continueWatching.forEach { entry ->
-                    ContinueWatchingCard(
-                        entry = entry,
-                        onClick = {
-                            if (entry.item.mediaType == "movie") {
-                                navController.navigate(NavRoutes.movieDetail(entry.item.id))
-                            } else if (entry.seasonNumber != null && entry.seasonId != null) {
-                                navController.navigate(
-                                    NavRoutes.tvDetail(entry.item.id, entry.seasonNumber, entry.seasonId)
-                                )
-                            } else {
-                                navController.navigate(NavRoutes.search())
-                            }
-                        }
-                    )
-                }
-            }
-        }
-
-        // Personal Favorites section
-        if (uiState.favorites.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(28.dp))
-            Text(
-                text = "Personal favorites",
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = "Titles you hearted",
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(14.dp))
-
+            val columns = uiState.continueWatching.chunked(2)
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 contentPadding = PaddingValues(end = 4.dp)
             ) {
-                items(
-                    items = uiState.favorites,
-                    key = { "fav_${it.mediaType}_${it.id}" }
-                ) { item ->
-                    RecentlyAddedCard(
-                        item = item,
-                        onClick = {
-                            if (item.mediaType == "movie") {
-                                navController.navigate(NavRoutes.movieDetail(item.id))
-                            } else {
-                                navController.navigate(NavRoutes.search())
-                            }
+                items(columns) { pair ->
+                    Column(
+                        modifier = Modifier.width(292.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        pair.forEach { entry ->
+                            ContinueWatchingCard(
+                                entry = entry,
+                                onClick = {
+                                    if (entry.item.mediaType == "movie") {
+                                        navController.navigate(NavRoutes.movieDetail(entry.item.id))
+                                    } else if (entry.seasonNumber != null && entry.seasonId != null) {
+                                        navController.navigate(
+                                            NavRoutes.tvDetail(entry.item.id, entry.seasonNumber, entry.seasonId)
+                                        )
+                                    } else {
+                                        navController.navigate(NavRoutes.search())
+                                    }
+                                }
+                            )
                         }
-                    )
+                    }
                 }
             }
         }
@@ -282,6 +256,49 @@ fun HomeScreen(
             }
         }
 
+        // Personal Favorites 2-column grid at the very bottom
+        if (uiState.favorites.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(28.dp))
+            Text(
+                text = "Personal favorites",
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "Titles you hearted",
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(14.dp))
+
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                uiState.favorites.chunked(2).forEach { pair ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        pair.forEach { item ->
+                            WatchlistGridCard(
+                                item = item,
+                                modifier = Modifier.weight(1f),
+                                onClick = {
+                                    if (item.mediaType == "movie") {
+                                        navController.navigate(NavRoutes.movieDetail(item.id))
+                                    } else {
+                                        navController.navigate(NavRoutes.search())
+                                    }
+                                },
+                                onLongClick = {}
+                            )
+                        }
+                        if (pair.size == 1) Spacer(Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+
         // Bottom spacing so content clears floating bottom toolbar
         Spacer(modifier = Modifier.height(120.dp))
     }
@@ -294,17 +311,24 @@ private fun ContinueWatchingCard(
 ) {
     val item = entry.item
     val posterUrl = item.posterPath?.let { "https://image.tmdb.org/t/p/w185$it" }
-    val progress = if (entry.totalEpisodes > 0) {
+    val moviePct = if (item.mediaType == "movie") {
+        PreferencesHelper.getString("movie_progress_${item.id}")?.toFloatOrNull() ?: 0f
+    } else 0f
+
+    val progress = if (item.mediaType == "tv" && entry.totalEpisodes > 0) {
         (entry.watchedEpisodes.toFloat() / entry.totalEpisodes.toFloat()).coerceIn(0f, 1f)
+    } else if (item.mediaType == "movie") {
+        (moviePct / 100f).coerceIn(0f, 1f)
     } else {
         0f
     }
+
     val subtitle = if (item.mediaType == "tv" && entry.totalEpisodes > 0) {
         "${entry.watchedEpisodes} / ${entry.totalEpisodes} eps watched"
-    } else if (item.mediaType == "tv") {
-        "TV show • In progress"
+    } else if (item.mediaType == "movie") {
+        "${moviePct.toInt()}% watched"
     } else {
-        "Movie • In progress"
+        "In progress"
     }
 
     Surface(
@@ -322,8 +346,8 @@ private fun ContinueWatchingCard(
         ) {
             Box(
                 modifier = Modifier
-                    .width(56.dp)
-                    .height(80.dp)
+                    .width(52.dp)
+                    .height(74.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .background(MaterialTheme.colorScheme.surfaceContainerHighest)
             ) {
@@ -336,7 +360,7 @@ private fun ContinueWatchingCard(
                     )
                 }
             }
-            Spacer(modifier = Modifier.width(14.dp))
+            Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = item.title,
@@ -352,7 +376,7 @@ private fun ContinueWatchingCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(8.dp))
                 LinearProgressIndicator(
                     progress = { progress },
                     modifier = Modifier
