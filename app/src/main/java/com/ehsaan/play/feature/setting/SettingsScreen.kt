@@ -4,6 +4,7 @@ import android.os.Build
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,14 +15,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,6 +35,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.ehsaan.play.BuildConfig
 import com.ehsaan.play.R
 import com.ehsaan.play.core.prefs.LocalAppPrefs
 import com.ehsaan.play.core.ui.components.CheckboxRow
@@ -43,7 +47,13 @@ import com.ehsaan.play.core.ui.components.SettingTile
 import com.ehsaan.play.core.ui.components.SettingsTileIcon
 import com.ehsaan.play.core.ui.components.TextAlertDialog
 import com.ehsaan.play.core.ui.navigation.NavRoutes
+import com.ehsaan.play.core.ui.snackbar.SnackbarManager
 import com.ehsaan.play.feature.setting.components.ColorPickerBtn
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.net.HttpURLConnection
+import java.net.URL
 
 @Composable
 fun SettingsScreen(navController: NavController) {
@@ -51,6 +61,7 @@ fun SettingsScreen(navController: NavController) {
     val prefs = LocalAppPrefs.current
     val isAndroid12Plus = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
     var exportWatchlistChecked by remember { mutableStateOf(true) }
     var exportMovieListChecked by remember { mutableStateOf(false) }
@@ -60,6 +71,12 @@ fun SettingsScreen(navController: NavController) {
 
     var isExportDialogOpen by remember { mutableStateOf(false) }
     var isWarningImportDialogOpen by remember { mutableStateOf(false) }
+    var isTmdbDialogOpen by remember { mutableStateOf(false) }
+    var isOmdbDialogOpen by remember { mutableStateOf(false) }
+
+    var tmdbDraft by remember(isTmdbDialogOpen) { mutableStateOf(prefs.customTmdbApiKey) }
+    var omdbDraft by remember(isOmdbDialogOpen) { mutableStateOf(prefs.omdbApiKey) }
+    var apiTestStatus by remember { mutableStateOf<String?>(null) }
 
     LargeTopBarScaffold(
         title = "Settings",
@@ -152,44 +169,45 @@ fun SettingsScreen(navController: NavController) {
                 )
             )
 
-            // API Keys section
-            Text(
-                text = "API",
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)
+            SettingSection(
+                title = "API",
+                tiles = listOf(
+                    SettingTile.ActionTile(
+                        leading = { SettingsTileIcon(R.drawable.settings_24px) },
+                        title = "Custom TMDB API key",
+                        description = if (prefs.customTmdbApiKey.isBlank()) "Using built-in key" else "Custom key configured",
+                        onClick = { isTmdbDialogOpen = true }
+                    ),
+                    SettingTile.ActionTile(
+                        leading = { SettingsTileIcon(R.drawable.settings_24px) },
+                        title = "OMDb API key (fallback)",
+                        description = if (prefs.omdbApiKey.isBlank()) "Not configured" else "Fallback key configured",
+                        onClick = { isOmdbDialogOpen = true }
+                    ),
+                    SettingTile.ActionTile(
+                        leading = { SettingsTileIcon(R.drawable.check_24px) },
+                        title = "Test live API keys",
+                        description = apiTestStatus ?: "Verify TMDB and OMDb connectivity",
+                        onClick = {
+                            scope.launch {
+                                apiTestStatus = "Testing..."
+                                val tmdbKey = prefs.customTmdbApiKey.trim().ifBlank { BuildConfig.TMDB_API_KEY }
+                                val tmdbOk = testUrl("https://api.themoviedb.org/3/configuration?api_key=$tmdbKey")
+                                val omdbKey = prefs.omdbApiKey.trim()
+                                val omdbMsg = if (omdbKey.isBlank()) {
+                                    "OMDb: skipped"
+                                } else {
+                                    val omdbOk = testUrl("https://www.omdbapi.com/?apikey=$omdbKey&t=Inception")
+                                    if (omdbOk) "OMDb: OK" else "OMDb: failed"
+                                }
+                                val msg = "TMDB: ${if (tmdbOk) "OK" else "failed"} • $omdbMsg"
+                                apiTestStatus = msg
+                                SnackbarManager.show(msg)
+                            }
+                        }
+                    )
+                )
             )
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                shape = RoundedCornerShape(24.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    OutlinedTextField(
-                        value = prefs.customTmdbApiKey,
-                        onValueChange = { prefs.setCustomTmdbApiKey(it) },
-                        label = { Text("Custom TMDB API key (optional)") },
-                        placeholder = { Text("Leave blank to use default") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(14.dp)
-                    )
-                    OutlinedTextField(
-                        value = prefs.omdbApiKey,
-                        onValueChange = { prefs.setOmdbApiKey(it) },
-                        label = { Text("OMDb API key (fallback)") },
-                        placeholder = { Text("Enter your OMDb API key") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(14.dp)
-                    )
-                }
-            }
 
             SettingSection(
                 title = "Data",
@@ -217,7 +235,7 @@ fun SettingsScreen(navController: NavController) {
                     SettingTile.ActionTile(
                         leading = { SettingsTileIcon(R.drawable.star_24px) },
                         title = "What's new",
-                        description = "Version 1.9.0 changelog",
+                        description = "Version 1.1.0 changelog",
                         onClick = {
                             navController.navigate(NavRoutes.CHANGELOG)
                         }
@@ -248,6 +266,86 @@ fun SettingsScreen(navController: NavController) {
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+        }
+    }
+
+    DialogBasic(
+        show = isTmdbDialogOpen,
+        onConfirm = {
+            prefs.setCustomTmdbApiKey(tmdbDraft.trim())
+            isTmdbDialogOpen = false
+            SnackbarManager.show("TMDB API key saved")
+        },
+        onDismiss = { isTmdbDialogOpen = false },
+        title = "Custom TMDB API key"
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            OutlinedTextField(
+                value = tmdbDraft,
+                onValueChange = { tmdbDraft = it },
+                label = { Text("TMDB API key") },
+                placeholder = { Text("Leave blank to use default") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp)
+            )
+            OutlinedButton(
+                onClick = {
+                    scope.launch {
+                        val key = tmdbDraft.trim().ifBlank { BuildConfig.TMDB_API_KEY }
+                        val ok = testUrl("https://api.themoviedb.org/3/configuration?api_key=$key")
+                        SnackbarManager.show(if (ok) "TMDB API key is valid!" else "TMDB API key test failed")
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Test TMDB Key")
+            }
+        }
+    }
+
+    DialogBasic(
+        show = isOmdbDialogOpen,
+        onConfirm = {
+            prefs.setOmdbApiKey(omdbDraft.trim())
+            isOmdbDialogOpen = false
+            SnackbarManager.show("OMDb API key saved")
+        },
+        onDismiss = { isOmdbDialogOpen = false },
+        title = "OMDb API key (fallback)"
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            OutlinedTextField(
+                value = omdbDraft,
+                onValueChange = { omdbDraft = it },
+                label = { Text("OMDb API key") },
+                placeholder = { Text("Enter your OMDb API key") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp)
+            )
+            OutlinedButton(
+                onClick = {
+                    scope.launch {
+                        val key = omdbDraft.trim()
+                        if (key.isBlank()) {
+                            SnackbarManager.show("Enter an OMDb API key first")
+                            return@launch
+                        }
+                        val ok = testUrl("https://www.omdbapi.com/?apikey=$key&t=Inception")
+                        SnackbarManager.show(if (ok) "OMDb API key is valid!" else "OMDb API key test failed")
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Test OMDb Key")
             }
         }
     }
@@ -291,4 +389,17 @@ fun SettingsScreen(navController: NavController) {
         },
         message = "Importing data will replace the current data. Are you sure you want to continue?"
     )
+}
+
+private suspend fun testUrl(urlString: String): Boolean = withContext(Dispatchers.IO) {
+    runCatching {
+        val conn = (URL(urlString).openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 7000
+            readTimeout = 7000
+        }
+        val code = conn.responseCode
+        conn.disconnect()
+        code in 200..299
+    }.getOrDefault(false)
 }

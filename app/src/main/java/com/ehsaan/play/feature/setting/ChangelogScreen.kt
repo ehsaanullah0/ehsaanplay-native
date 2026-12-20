@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -27,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -39,6 +42,7 @@ private data class ChangelogItem(
     val description: String,
     val icon: Int,
     val badgeColor: Color,
+    val badgeShape: Shape,
     val iconTint: Color = Color.White
 )
 
@@ -49,37 +53,61 @@ private data class ChangelogVersion(
 
 private val ehsaanplayChangelog = listOf(
     ChangelogVersion(
+        version = "v1.1.0",
+        items = listOf(
+            ChangelogItem(
+                title = "Fixed Search & Combined Results",
+                description = "Fixed built-in API deserialization in release builds and combined Movie & TV search into one screen.",
+                icon = R.drawable.search_24px,
+                badgeColor = Color(0xFF1E8E3E),
+                badgeShape = CircleShape
+            ),
+            ChangelogItem(
+                title = "Live API Key Tester",
+                description = "Redesigned the API section to match Settings with a live Test button for TMDB and OMDb keys.",
+                icon = R.drawable.settings_24px,
+                badgeColor = Color(0xFF0077B6),
+                badgeShape = CutCornerShape(10.dp)
+            ),
+            ChangelogItem(
+                title = "Ehsaanplay Home Branding",
+                description = "Updated the top-left header on the home screen to display Ehsaanplay.",
+                icon = R.drawable.home_filled_24px,
+                badgeColor = Color(0xFF6C63FF),
+                badgeShape = RoundedCornerShape(topStart = 18.dp, bottomEnd = 18.dp, topEnd = 6.dp, bottomStart = 6.dp)
+            ),
+            ChangelogItem(
+                title = "Varied Changelog Shapes",
+                description = "Compact, distinct badge shapes for each changelog entry.",
+                icon = R.drawable.star_24px,
+                badgeColor = Color(0xFF4F5D75),
+                badgeShape = RoundedCornerShape(12.dp)
+            )
+        )
+    ),
+    ChangelogVersion(
         version = "v1.9.0",
         items = listOf(
             ChangelogItem(
                 title = "AMOLED Black Mode",
                 description = "Added a true black toggle in Settings for deeper contrast on OLED displays.",
                 icon = R.drawable.palette_24px,
-                badgeColor = Color(0xFF1E8E3E)
-            ),
-            ChangelogItem(
-                title = "Custom API Keys",
-                description = "Added optional TMDB and OMDb (fallback) API key input fields in Settings.",
-                icon = R.drawable.settings_24px,
-                badgeColor = Color(0xFF0077B6)
+                badgeColor = Color(0xFF1E8E3E),
+                badgeShape = CircleShape
             ),
             ChangelogItem(
                 title = "New Episodes & Seasons Grid",
                 description = "Replaced the carousel with a clean 2-column episode grid with counts and Mark All.",
                 icon = R.drawable.tv_24px,
-                badgeColor = Color(0xFF6C63FF)
+                badgeColor = Color(0xFF6C63FF),
+                badgeShape = CutCornerShape(10.dp)
             ),
             ChangelogItem(
                 title = "Separated Circular Action Button",
                 description = "Separated the circular search/add button from the bottom navigation pill.",
                 icon = R.drawable.add_24px,
-                badgeColor = Color(0xFF4F5D75)
-            ),
-            ChangelogItem(
-                title = "Adaptive App Icon & Changelog",
-                description = "Refined adaptive icon padding and added this full-screen What's New page.",
-                icon = R.drawable.star_24px,
-                badgeColor = Color(0xFF2E7D32)
+                badgeColor = Color(0xFF4F5D75),
+                badgeShape = RoundedCornerShape(topStart = 18.dp, bottomEnd = 18.dp, topEnd = 6.dp, bottomStart = 6.dp)
             )
         )
     ),
@@ -90,13 +118,8 @@ private val ehsaanplayChangelog = listOf(
                 title = "Ehsaanplay Identity",
                 description = "Rebranded the app to Ehsaanplay with package name com.ehsaan.play.",
                 icon = R.drawable.movie_24px,
-                badgeColor = Color(0xFF1E8E3E)
-            ),
-            ChangelogItem(
-                title = "Redesigned Home Screen",
-                description = "Added the Your library summary card, stat pills, and Recently added carousel.",
-                icon = R.drawable.home_filled_24px,
-                badgeColor = Color(0xFF4F5D75)
+                badgeColor = Color(0xFF2E7D32),
+                badgeShape = RoundedCornerShape(12.dp)
             )
         )
     )
@@ -160,23 +183,23 @@ fun ChangelogScreen(navController: NavController) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(16.dp),
+                                    .padding(14.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .size(52.dp)
-                                        .clip(RoundedCornerShape(16.dp))
+                                        .size(42.dp)
+                                        .clip(item.badgeShape)
                                         .background(item.badgeColor),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Symbol(
                                         icon = item.icon,
                                         color = item.iconTint,
-                                        size = 26.dp
+                                        size = 20.dp
                                     )
                                 }
-                                Spacer(modifier = Modifier.width(16.dp))
+                                Spacer(modifier = Modifier.width(14.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = item.title,

@@ -163,12 +163,7 @@ fun MainFloatingToolbar(
                         contentColor = colorScheme.onPrimaryContainer
                     ),
                     onClick = {
-                        val type = when (selectedItem) {
-                            1 -> SearchType.MOVIE
-                            2 -> SearchType.TV
-                            else -> SearchType.MULTI
-                        }
-                        navController.navigate(NavRoutes.search(type))
+                        navController.navigate(NavRoutes.search(SearchType.MULTI))
                     },
                 ) {
                     Symbol(

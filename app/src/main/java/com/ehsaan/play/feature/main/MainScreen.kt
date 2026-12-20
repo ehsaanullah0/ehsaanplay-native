@@ -35,7 +35,7 @@ fun MainScreen(
     val viewModel: MainScreenNavViewModel = viewModel()
 
     val selectedItem = viewModel.selectedItem
-    val appBarTitles = listOf("Home", "Movies", "TV series")
+    val appBarTitles = listOf("Ehsaanplay", "Movies", "TV series")
 
     val scrollBehavior =
         FloatingToolbarDefaults.exitAlwaysScrollBehavior(exitDirection = Bottom)
