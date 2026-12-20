@@ -62,6 +62,32 @@ private data class ChangelogVersion(
 
 private val ehsaanplayChangelog = listOf(
     ChangelogVersion(
+        version = "v1.1.4",
+        items = listOf(
+            ChangelogItem(
+                title = "Bottom Navigation Fixed",
+                description = "Fixed floating bottom bar alignment during scrolling and styled the search button in secondary Material color.",
+                icon = R.drawable.home_filled_24px,
+                badgeShape = CircleShape,
+                colorPair = { it.secondaryContainer to it.onSecondaryContainer }
+            ),
+            ChangelogItem(
+                title = "Reorganized Settings",
+                description = "Streamlined Settings into single tiles: Appearance, Tweaks, API & Connections, Backup & Restore, and Developer & About.",
+                icon = R.drawable.settings_24px,
+                badgeShape = CutCornerShape(10.dp),
+                colorPair = { it.primaryContainer to it.onPrimaryContainer }
+            ),
+            ChangelogItem(
+                title = "Live API Tester & Delete All",
+                description = "Added red Test API button, animated update checker, and ehsaanplay-webapp compatible backup notice.",
+                icon = R.drawable.refresh_24px,
+                badgeShape = RoundedCornerShape(12.dp),
+                colorPair = { it.errorContainer to it.onErrorContainer }
+            )
+        )
+    ),
+    ChangelogVersion(
         version = "v1.1.3",
         items = listOf(
             ChangelogItem(
@@ -166,7 +192,7 @@ private val ehsaanplayChangelog = listOf(
         )
     ),
     ChangelogVersion(
-        version = "v1.9.0",
+        version = "v1.0.9",
         items = listOf(
             ChangelogItem(
                 title = "AMOLED Black & Episodes Grid",

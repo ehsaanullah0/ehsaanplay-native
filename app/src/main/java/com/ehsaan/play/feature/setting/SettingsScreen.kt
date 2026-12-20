@@ -1,7 +1,15 @@
 package com.ehsaan.play.feature.setting
 
 import android.os.Build
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,14 +19,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -42,9 +55,8 @@ import com.ehsaan.play.core.ui.components.CheckboxRow
 import com.ehsaan.play.core.ui.components.DialogBasic
 import com.ehsaan.play.core.ui.components.LargeTopBarScaffold
 import com.ehsaan.play.core.ui.components.NavigateUpBtn
-import com.ehsaan.play.core.ui.components.SettingSection
-import com.ehsaan.play.core.ui.components.SettingTile
 import com.ehsaan.play.core.ui.components.SettingsTileIcon
+import com.ehsaan.play.core.ui.components.Symbol
 import com.ehsaan.play.core.ui.components.TextAlertDialog
 import com.ehsaan.play.core.ui.navigation.NavRoutes
 import com.ehsaan.play.core.ui.snackbar.SnackbarManager
@@ -70,206 +82,261 @@ fun SettingsScreen(navController: NavController) {
     val exportLauncher = exportLauncher(context, exportWatchlistChecked, exportMovieListChecked)
     val importLauncher = importLauncher(context)
 
+    var expandedSection by remember { mutableStateOf<String?>(null) }
     var isExportDialogOpen by remember { mutableStateOf(false) }
     var isWarningImportDialogOpen by remember { mutableStateOf(false) }
-    var isTmdbDialogOpen by remember { mutableStateOf(false) }
-    var isOmdbDialogOpen by remember { mutableStateOf(false) }
+    var isDeleteAllDialogOpen by remember { mutableStateOf(false) }
 
-    var tmdbDraft by remember(isTmdbDialogOpen) { mutableStateOf(prefs.customTmdbApiKey) }
-    var omdbDraft by remember(isOmdbDialogOpen) { mutableStateOf(prefs.omdbApiKey) }
+    var tmdbDraft by remember(prefs.customTmdbApiKey) { mutableStateOf(prefs.customTmdbApiKey) }
+    var omdbDraft by remember(prefs.omdbApiKey) { mutableStateOf(prefs.omdbApiKey) }
     var apiTestStatus by remember { mutableStateOf<String?>(null) }
+    var isCheckingUpdate by remember { mutableStateOf(false) }
+
+    val infiniteTransition = rememberInfiniteTransition(label = "update_spin")
+    val spinAngle by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(900, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "spin"
+    )
 
     LargeTopBarScaffold(
         title = "Settings",
         navigationIcon = { NavigateUpBtn(navController) },
     ) { paddingValues ->
         Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(paddingValues),
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(paddingValues)
+                .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            SettingSection(
-                title = "App looks",
-                tiles = listOf(
-                    SettingTile.DialogOptionTile(
-                        leading = { SettingsTileIcon(R.drawable.palette_24px) },
-                        title = "App theme",
-                        options = listOf(
-                            "Dark",
-                            "Light",
-                            "System",
-                        ),
-                        selectedOption = prefs.appTheme,
-                        onOptionSelected = {
-                            prefs.setAppTheme(it)
-                        }
-                    ),
-                    SettingTile.SwitchTile(
-                        leading = {
-                            SettingsTileIcon(R.drawable.palette_24px)
-                        },
-                        title = "AMOLED black",
-                        description = "Use pure black surfaces in dark mode",
-                        checked = prefs.isAmoledBlack,
-                        onCheckedChange = { checked ->
-                            prefs.setAmoledBlack(checked)
-                        }
-                    ),
-                    SettingTile.SwitchTile(
-                        leading = {
-                            if (prefs.isCustomTheme) ColorPickerBtn() else SettingsTileIcon(
-                                R.drawable.brush_24px
+            // Appearance
+            SettingsCategoryCard(
+                icon = R.drawable.palette_24px,
+                title = "Appearance",
+                subtitle = "Theme, AMOLED black, colors & motion",
+                expanded = expandedSection == "appearance",
+                onToggle = { expandedSection = if (expandedSection == "appearance") null else "appearance" }
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    listOf("Dark", "Light", "System").forEach { mode ->
+                        val selected = prefs.appTheme == mode
+                        Surface(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable { prefs.setAppTheme(mode) },
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (selected) MaterialTheme.colorScheme.primaryContainer
+                            else MaterialTheme.colorScheme.surfaceContainerHighest
+                        ) {
+                            Text(
+                                text = mode,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer
+                                else MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.padding(vertical = 10.dp, horizontal = 8.dp),
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
                             )
-                        },
-                        title = "Use custom color",
-                        description = "Select a seed color to generate the theme",
-                        checked = prefs.isCustomTheme,
-                        enabled = !prefs.useDynamicColor,
-                        onCheckedChange = { checked ->
-                            prefs.useCustomTheme(checked)
-                            if (!checked) {
-                                prefs.setThemeColor("#2196f3")
-                            }
                         }
-                    ),
-                    SettingTile.SwitchTile(
-                        leading = {
-                            SettingsTileIcon(
-                                R.drawable.photo_24px
+                    }
+                }
+                SettingsSwitchRow("AMOLED black", "Pure black surfaces in dark mode", prefs.isAmoledBlack) {
+                    prefs.setAmoledBlack(it)
+                }
+                SettingsSwitchRow(
+                    title = "Use custom color",
+                    subtitle = "Select a seed color for the theme",
+                    checked = prefs.isCustomTheme,
+                    trailingExtra = { if (prefs.isCustomTheme) ColorPickerBtn() }
+                ) { checked ->
+                    prefs.useCustomTheme(checked)
+                    if (!checked) prefs.setThemeColor("#2196f3")
+                }
+                SettingsSwitchRow(
+                    title = "Dynamic colors",
+                    subtitle = if (isAndroid12Plus) "Use wallpaper colors" else "Android 12+ required",
+                    checked = prefs.useDynamicColor
+                ) {
+                    if (isAndroid12Plus && !prefs.isCustomTheme) prefs.setDynamicColor(it)
+                }
+                SettingsSwitchRow("Reduce animations", "Minimize motion across screens", prefs.reduceAnimations) {
+                    prefs.setReduceAnimations(it)
+                }
+            }
+
+            // Tweaks
+            SettingsCategoryCard(
+                icon = R.drawable.view_apps_24px,
+                title = "Tweaks",
+                subtitle = "Start screen & grid layout options",
+                expanded = expandedSection == "tweaks",
+                onToggle = { expandedSection = if (expandedSection == "tweaks") null else "tweaks" }
+            ) {
+                Text(
+                    text = "Starting default screen",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    listOf("Home", "Movies", "TV series").forEach { tab ->
+                        val selected = prefs.defaultTab == tab
+                        Surface(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable { prefs.setDefaultTab(tab) },
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (selected) MaterialTheme.colorScheme.primaryContainer
+                            else MaterialTheme.colorScheme.surfaceContainerHighest
+                        ) {
+                            Text(
+                                text = tab,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer
+                                else MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.padding(vertical = 10.dp, horizontal = 6.dp),
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
                             )
-                        },
-                        title = "Dynamic colors",
-                        description = "Use wallpaper colors",
-                        checked = prefs.useDynamicColor,
-                        enabled = isAndroid12Plus && !prefs.isCustomTheme,
-                        onCheckedChange = { checked ->
-                            prefs.setDynamicColor(checked)
                         }
-                    ),
-                    SettingTile.SwitchTile(
-                        leading = {
-                            SettingsTileIcon(R.drawable.refresh_24px)
-                        },
-                        title = "Reduce animations",
-                        description = "Minimize motion and screen transitions",
-                        checked = prefs.reduceAnimations,
-                        onCheckedChange = { checked ->
-                            prefs.setReduceAnimations(checked)
-                        }
-                    ),
-                ),
-            )
-            SettingSection(
-                title = "General",
-                tiles = listOf(
-                    SettingTile.DialogOptionTile(
-                        leading = { SettingsTileIcon(R.drawable.home_filled_24px) },
-                        title = "Starting default screen",
-                        options = listOf(
-                            "Home",
-                            "Movies",
-                            "TV series",
-                        ),
-                        selectedOption = prefs.defaultTab,
-                        onOptionSelected = {
-                            prefs.setDefaultTab(it)
-                        }
-                    ),
-                    SettingTile.SwitchTile(
-                        leading = { SettingsTileIcon(R.drawable.view_apps_24px) },
-                        title = "Grid view watchlist",
-                        description = "Show movies and series in a 2-column poster grid",
-                        checked = prefs.useGridView,
-                        onCheckedChange = { checked ->
-                            prefs.setUseGridView(checked)
-                        }
-                    )
-                )
-            )
+                    }
+                }
+                SettingsSwitchRow(
+                    "Grid view watchlist",
+                    "Show movies and series in a 2-column poster grid",
+                    prefs.useGridView
+                ) { prefs.setUseGridView(it) }
+            }
 
-            SettingSection(
-                title = "API",
-                tiles = listOf(
-                    SettingTile.ActionTile(
-                        leading = { SettingsTileIcon(R.drawable.settings_24px) },
-                        title = "Custom TMDB API key",
-                        description = if (prefs.customTmdbApiKey.isBlank()) "Using built-in key" else "Custom key configured",
-                        onClick = { isTmdbDialogOpen = true }
+            // API & Connections
+            SettingsCategoryCard(
+                icon = R.drawable.settings_24px,
+                title = "API & Connections",
+                subtitle = apiTestStatus ?: "Custom TMDB, OMDb fallback & live test",
+                expanded = expandedSection == "api",
+                onToggle = { expandedSection = if (expandedSection == "api") null else "api" }
+            ) {
+                OutlinedTextField(
+                    value = tmdbDraft,
+                    onValueChange = {
+                        tmdbDraft = it
+                        prefs.setCustomTmdbApiKey(it.trim())
+                    },
+                    label = { Text("Custom TMDB API key (optional)") },
+                    placeholder = { Text("Leave blank to use default") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp)
+                )
+                OutlinedTextField(
+                    value = omdbDraft,
+                    onValueChange = {
+                        omdbDraft = it
+                        prefs.setOmdbApiKey(it.trim())
+                    },
+                    label = { Text("OMDb API key (fallback)") },
+                    placeholder = { Text("Enter your OMDb API key") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp)
+                )
+                Button(
+                    onClick = {
+                        scope.launch {
+                            apiTestStatus = "Testing..."
+                            val tmdbKey = tmdbDraft.trim().ifBlank { BuildConfig.TMDB_API_KEY }
+                            val tmdbOk = testUrl("https://api.tmdb.org/3/configuration?api_key=$tmdbKey")
+                            val omdbKey = omdbDraft.trim()
+                            val omdbMsg = if (omdbKey.isBlank()) "OMDb: skipped"
+                            else if (testUrl("https://www.omdbapi.com/?apikey=$omdbKey&t=Inception")) "OMDb: OK"
+                            else "OMDb: failed"
+                            val msg = "TMDB: ${if (tmdbOk) "OK" else "failed"} • $omdbMsg"
+                            apiTestStatus = msg
+                            SnackbarManager.show(msg)
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError
                     ),
-                    SettingTile.ActionTile(
-                        leading = { SettingsTileIcon(R.drawable.settings_24px) },
-                        title = "OMDb API key (fallback)",
-                        description = if (prefs.omdbApiKey.isBlank()) "Not configured" else "Fallback key configured",
-                        onClick = { isOmdbDialogOpen = true }
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Live Test API Keys")
+                }
+            }
+
+            // Backup & Restore
+            SettingsCategoryCard(
+                icon = R.drawable.download_24px,
+                title = "Backup & Restore",
+                subtitle = "This import is compatible with ehsaanplay-webapp",
+                expanded = expandedSection == "backup",
+                onToggle = { expandedSection = if (expandedSection == "backup") null else "backup" }
+            ) {
+                Text(
+                    text = "This import is compatible with ehsaanplay-webapp",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Button(
+                        onClick = { isExportDialogOpen = true },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("Export")
+                    }
+                    OutlinedButton(
+                        onClick = { isWarningImportDialogOpen = true },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("Import")
+                    }
+                }
+                Button(
+                    onClick = { isDeleteAllDialogOpen = true },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError
                     ),
-                    SettingTile.ActionTile(
-                        leading = { SettingsTileIcon(R.drawable.check_24px) },
-                        title = "Test live API keys",
-                        description = apiTestStatus ?: "Verify TMDB and OMDb connectivity",
-                        onClick = {
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Delete all data")
+                }
+            }
+
+            // Developer & About
+            SettingsCategoryCard(
+                icon = R.drawable.star_24px,
+                title = "Developer & About",
+                subtitle = "What's new, updates & creator",
+                expanded = expandedSection == "about",
+                onToggle = { expandedSection = if (expandedSection == "about") null else "about" }
+            ) {
+                SettingsSwitchRow(
+                    "Auto-update check",
+                    "Prompt to install latest GitHub release on launch",
+                    prefs.autoUpdateEnabled
+                ) { prefs.setAutoUpdateEnabled(it) }
+
+                Button(
+                    onClick = {
+                        if (!isCheckingUpdate) {
                             scope.launch {
-                                apiTestStatus = "Testing..."
-                                val tmdbKey = prefs.customTmdbApiKey.trim().ifBlank { BuildConfig.TMDB_API_KEY }
-                                val tmdbOk = testUrl("https://api.tmdb.org/3/configuration?api_key=$tmdbKey")
-                                val omdbKey = prefs.omdbApiKey.trim()
-                                val omdbMsg = if (omdbKey.isBlank()) {
-                                    "OMDb: skipped"
-                                } else {
-                                    val omdbOk = testUrl("https://www.omdbapi.com/?apikey=$omdbKey&t=Inception")
-                                    if (omdbOk) "OMDb: OK" else "OMDb: failed"
-                                }
-                                val msg = "TMDB: ${if (tmdbOk) "OK" else "failed"} • $omdbMsg"
-                                apiTestStatus = msg
-                                SnackbarManager.show(msg)
-                            }
-                        }
-                    )
-                )
-            )
-
-            SettingSection(
-                title = "Data",
-                tiles = listOf(
-                    SettingTile.ActionTile(
-                        leading = { SettingsTileIcon(R.drawable.upload_24px) },
-                        title = "Export app data",
-                        onClick = {
-                            isExportDialogOpen = true
-                        }
-                    ),
-                    SettingTile.ActionTile(
-                        leading = { SettingsTileIcon(R.drawable.download_24px) },
-                        title = "Import app data",
-                        onClick = {
-                            isWarningImportDialogOpen = true
-                        }
-                    )
-                )
-            )
-
-            SettingSection(
-                title = "Updates",
-                tiles = listOf(
-                    SettingTile.SwitchTile(
-                        leading = { SettingsTileIcon(R.drawable.download_24px) },
-                        title = "Auto-update check",
-                        description = "Prompt to install latest GitHub release on launch",
-                        checked = prefs.autoUpdateEnabled,
-                        onCheckedChange = { checked ->
-                            prefs.setAutoUpdateEnabled(checked)
-                        }
-                    ),
-                    SettingTile.ActionTile(
-                        leading = { SettingsTileIcon(R.drawable.refresh_24px) },
-                        title = "Check for updates",
-                        description = "Current version: ${BuildConfig.VERSION_NAME}",
-                        onClick = {
-                            scope.launch {
-                                SnackbarManager.show("Checking GitHub Releases...")
+                                isCheckingUpdate = true
                                 val update = AppUpdater.checkForUpdate()
+                                isCheckingUpdate = false
                                 if (update == null) {
                                     SnackbarManager.show("You are on the latest version (${BuildConfig.VERSION_NAME})")
                                 } else {
@@ -282,26 +349,29 @@ fun SettingsScreen(navController: NavController) {
                                 }
                             }
                         }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Symbol(
+                        icon = R.drawable.refresh_24px,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        size = 18.dp,
+                        modifier = Modifier.rotate(if (isCheckingUpdate) spinAngle else 0f)
                     )
-                )
-            )
+                    Spacer(Modifier.width(8.dp))
+                    Text(if (isCheckingUpdate) "Checking..." else "Check for updates (v${BuildConfig.VERSION_NAME})")
+                }
 
-            SettingSection(
-                title = "About",
-                tiles = listOf(
-                    SettingTile.ActionTile(
-                        leading = { SettingsTileIcon(R.drawable.star_24px) },
-                        title = "What's new",
-                        description = "Version 1.1.3 changelog",
-                        onClick = {
-                            navController.navigate(NavRoutes.CHANGELOG)
-                        }
-                    )
-                )
-            )
+                OutlinedButton(
+                    onClick = { navController.navigate(NavRoutes.CHANGELOG) },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("What's New (Changelog)")
+                }
+            }
 
             // Bottom profile avatar & tagline
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -328,98 +398,16 @@ fun SettingsScreen(navController: NavController) {
     }
 
     DialogBasic(
-        show = isTmdbDialogOpen,
-        onConfirm = {
-            prefs.setCustomTmdbApiKey(tmdbDraft.trim())
-            isTmdbDialogOpen = false
-            SnackbarManager.show("TMDB API key saved")
-        },
-        onDismiss = { isTmdbDialogOpen = false },
-        title = "Custom TMDB API key"
-    ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            OutlinedTextField(
-                value = tmdbDraft,
-                onValueChange = { tmdbDraft = it },
-                label = { Text("TMDB API key") },
-                placeholder = { Text("Leave blank to use default") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp)
-            )
-            OutlinedButton(
-                onClick = {
-                    scope.launch {
-                        val key = tmdbDraft.trim().ifBlank { BuildConfig.TMDB_API_KEY }
-                        val ok = testUrl("https://api.tmdb.org/3/configuration?api_key=$key")
-                        SnackbarManager.show(if (ok) "TMDB API key is valid!" else "TMDB API key test failed")
-                    }
-                },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Test TMDB Key")
-            }
-        }
-    }
-
-    DialogBasic(
-        show = isOmdbDialogOpen,
-        onConfirm = {
-            prefs.setOmdbApiKey(omdbDraft.trim())
-            isOmdbDialogOpen = false
-            SnackbarManager.show("OMDb API key saved")
-        },
-        onDismiss = { isOmdbDialogOpen = false },
-        title = "OMDb API key (fallback)"
-    ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            OutlinedTextField(
-                value = omdbDraft,
-                onValueChange = { omdbDraft = it },
-                label = { Text("OMDb API key") },
-                placeholder = { Text("Enter your OMDb API key") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp)
-            )
-            OutlinedButton(
-                onClick = {
-                    scope.launch {
-                        val key = omdbDraft.trim()
-                        if (key.isBlank()) {
-                            SnackbarManager.show("Enter an OMDb API key first")
-                            return@launch
-                        }
-                        val ok = testUrl("https://www.omdbapi.com/?apikey=$key&t=Inception")
-                        SnackbarManager.show(if (ok) "OMDb API key is valid!" else "OMDb API key test failed")
-                    }
-                },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Test OMDb Key")
-            }
-        }
-    }
-
-    DialogBasic(
         show = isExportDialogOpen,
         onConfirm = {
             val intent = createNewDocumentIntent()
             exportLauncher(intent)
         },
-        onDismiss = {
-            isExportDialogOpen = false
-        },
+        onDismiss = { isExportDialogOpen = false },
         title = "Export data",
         confirmBtnDisabled = !exportWatchlistChecked && !exportMovieListChecked,
     ) {
-        Column() {
+        Column {
             CheckboxRow(
                 label = "Include lists",
                 checked = exportMovieListChecked
@@ -436,16 +424,110 @@ fun SettingsScreen(navController: NavController) {
 
     TextAlertDialog(
         show = isWarningImportDialogOpen,
-        onDismiss = {
-            isWarningImportDialogOpen = false
-        },
+        onDismiss = { isWarningImportDialogOpen = false },
         title = "Import data",
         onConfirm = {
             val intent = createOpenDocumentIntent()
             importLauncher(intent)
         },
-        message = "Importing data will replace the current data. Are you sure you want to continue?"
+        message = "Importing data will replace the current data. Compatible with ehsaanplay-webapp exports."
     )
+
+    TextAlertDialog(
+        show = isDeleteAllDialogOpen,
+        onDismiss = { isDeleteAllDialogOpen = false },
+        title = "Delete all data",
+        onConfirm = {
+            isDeleteAllDialogOpen = false
+            context.deleteDatabase("watchmaster_database")
+            SnackbarManager.show("All app data cleared. Restart the app to finish.")
+        },
+        message = "This will permanently delete your watchlist, lists, and cached items. Are you sure?"
+    )
+}
+
+@Composable
+private fun SettingsCategoryCard(
+    icon: Int,
+    title: String,
+    subtitle: String,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    content: @Composable () -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onToggle)
+                    .padding(horizontal = 16.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                SettingsTileIcon(icon)
+                Spacer(Modifier.width(14.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            AnimatedVisibility(visible = expanded) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    content()
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsSwitchRow(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    trailingExtra: (@Composable () -> Unit)? = null,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            trailingExtra?.invoke()
+            Switch(checked = checked, onCheckedChange = onCheckedChange)
+        }
+    }
 }
 
 private suspend fun testUrl(urlString: String): Boolean = withContext(Dispatchers.IO) {

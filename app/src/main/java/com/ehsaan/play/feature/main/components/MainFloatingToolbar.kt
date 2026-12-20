@@ -3,8 +3,6 @@ package com.ehsaan.play.feature.main.components
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.expandHorizontally
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -86,9 +84,10 @@ fun MainFloatingToolbar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
+            // Keep scrollBehavior = null so the pill and circular action button never misalign during scroll
             HorizontalFloatingToolbar(
-                expandedShadowElevation = 1.dp,
-                scrollBehavior = scrollBehavior,
+                expandedShadowElevation = 2.dp,
+                scrollBehavior = null,
                 colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
                 expanded = true,
                 content = {
@@ -149,7 +148,7 @@ fun MainFloatingToolbar(
 
             Spacer(modifier = Modifier.width(12.dp))
 
-            // Separate circular + / search button beside the navigation pill
+            // Secondary Material color circular search/add button
             Tooltip(
                 if (selectedItem == 0) "Search" else if (selectedItem == 1) "Add movie" else "Add tv series",
                 preferredPosition = TooltipAnchorPosition.Above,
@@ -159,8 +158,8 @@ fun MainFloatingToolbar(
                     modifier = Modifier.size(56.dp),
                     shape = CircleShape,
                     colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = colorScheme.primaryContainer,
-                        contentColor = colorScheme.onPrimaryContainer
+                        containerColor = colorScheme.secondaryContainer,
+                        contentColor = colorScheme.onSecondaryContainer
                     ),
                     onClick = {
                         navController.navigate(NavRoutes.search(SearchType.MULTI))
@@ -168,7 +167,7 @@ fun MainFloatingToolbar(
                 ) {
                     Symbol(
                         if (selectedItem == 0) R.drawable.search_24px else R.drawable.add_24px,
-                        color = colorScheme.onPrimaryContainer,
+                        color = colorScheme.onSecondaryContainer,
                         size = 24.dp
                     )
                 }
