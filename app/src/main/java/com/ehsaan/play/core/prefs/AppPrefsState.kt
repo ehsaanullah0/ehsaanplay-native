@@ -27,6 +27,9 @@ data class AppPrefsState(
     val useGridView: Boolean,
     val setUseGridView: (Boolean) -> Unit,
 
+    val useListGridView: Boolean,
+    val setUseListGridView: (Boolean) -> Unit,
+
     val themeVariant: ThemeVariantType,
     val setThemeVariant: (ThemeVariantType) -> Unit,
 

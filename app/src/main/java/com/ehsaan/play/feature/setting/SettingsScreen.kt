@@ -215,6 +215,11 @@ fun SettingsScreen(navController: NavController) {
                     "Show movies and series in a 2-column poster grid",
                     prefs.useGridView
                 ) { prefs.setUseGridView(it) }
+                SettingsSwitchRow(
+                    "Grid view lists",
+                    "Show Lists section in a 2-column card grid",
+                    prefs.useListGridView
+                ) { prefs.setUseListGridView(it) }
             }
 
             // API & Connections

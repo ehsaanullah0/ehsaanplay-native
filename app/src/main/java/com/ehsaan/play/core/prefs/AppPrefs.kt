@@ -15,6 +15,7 @@ object AppPrefs {
     private val _reduceAnimations = mutableStateOf(false)
     private val _autoUpdateEnabled = mutableStateOf(true)
     private val _useGridView = mutableStateOf(false)
+    private val _useListGridView = mutableStateOf(false)
     private val _defaultTab = mutableStateOf("Home")
     private val _customTmdbApiKey = mutableStateOf("")
     private val _omdbApiKey = mutableStateOf("")
@@ -38,6 +39,7 @@ object AppPrefs {
         _reduceAnimations.value = PreferencesHelper.getBool("reduceAnimations") ?: false
         _autoUpdateEnabled.value = PreferencesHelper.getBool("autoUpdateEnabled") ?: true
         _useGridView.value = PreferencesHelper.getBool("useGridView") ?: false
+        _useListGridView.value = PreferencesHelper.getBool("useListGridView") ?: false
         _themeVariant.value =
             PreferencesHelper.getString("theme_variant")
                 ?.let {
@@ -97,6 +99,12 @@ object AppPrefs {
         setUseGridView = {
             _useGridView.value = it
             PreferencesHelper.setBool("useGridView", it)
+        },
+
+        useListGridView = _useListGridView.value,
+        setUseListGridView = {
+            _useListGridView.value = it
+            PreferencesHelper.setBool("useListGridView", it)
         },
 
         themeVariant = _themeVariant.value,

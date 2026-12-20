@@ -148,7 +148,7 @@ fun MainFloatingToolbar(
 
             Spacer(modifier = Modifier.width(12.dp))
 
-            // Secondary Material color circular search/add button
+            // Tertiary Material Expressive color circular search/add button
             Tooltip(
                 if (selectedItem == 0) "Search" else if (selectedItem == 1) "Add movie" else "Add tv series",
                 preferredPosition = TooltipAnchorPosition.Above,
@@ -158,8 +158,8 @@ fun MainFloatingToolbar(
                     modifier = Modifier.size(56.dp),
                     shape = CircleShape,
                     colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = colorScheme.secondaryContainer,
-                        contentColor = colorScheme.onSecondaryContainer
+                        containerColor = colorScheme.tertiaryContainer,
+                        contentColor = colorScheme.onTertiaryContainer
                     ),
                     onClick = {
                         navController.navigate(NavRoutes.search(SearchType.MULTI))
@@ -167,7 +167,7 @@ fun MainFloatingToolbar(
                 ) {
                     Symbol(
                         if (selectedItem == 0) R.drawable.search_24px else R.drawable.add_24px,
-                        color = colorScheme.onSecondaryContainer,
+                        color = colorScheme.onTertiaryContainer,
                         size = 24.dp
                     )
                 }

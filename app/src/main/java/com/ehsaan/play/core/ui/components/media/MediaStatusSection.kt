@@ -90,20 +90,23 @@ fun MediaStatusSection(status: WatchStatus, onClick: () -> Unit = {}) {
 
         Spacer(Modifier.width(8.dp))
 
-        OutlinedButton(
+        androidx.compose.material3.Button(
             modifier = Modifier
                 .height(48.dp)
                 .weight(1f),
             onClick = {
                 onClick()
             },
+            colors = ButtonDefaults.buttonColors(
+                containerColor = colorScheme.primary,
+                contentColor = colorScheme.onPrimary
+            ),
             contentPadding = ButtonDefaults.contentPaddingFor(48.dp),
             shapes = ButtonDefaults.shapes()
         ) {
             Text(
                 "Where to watch",
                 style = MaterialTheme.typography.titleMedium
-
             )
         }
     }

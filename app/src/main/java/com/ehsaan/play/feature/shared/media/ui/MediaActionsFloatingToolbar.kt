@@ -72,6 +72,7 @@ fun MediaActionsFloatingToolbar(
 ) {
 
     val systemInsets = WindowInsets.systemBars.asPaddingValues()
+    val context = androidx.compose.ui.platform.LocalContext.current
     val menuItemContentColor = MaterialTheme.colorScheme.onTertiaryContainer
     val menuItemContentTextStyle = MaterialTheme.typography.labelLarge
     var uiState by remember { mutableStateOf(UiState()) }
@@ -89,8 +90,27 @@ fun MediaActionsFloatingToolbar(
                 actions.togglePin()
                 SnackbarManager.show(if (!isPinned) "Media pinned" else "Media unpinned")
             }),
-        MenuItemOptionList("List", R.drawable.lists_24px, {}),
-        MenuItemOptionList("Share", R.drawable.share_24px, {}),
+        MenuItemOptionList(
+            "List",
+            R.drawable.lists_24px,
+            {
+                SnackbarManager.show("Use Lists from the top bar to organize titles")
+            }),
+        MenuItemOptionList(
+            "Share",
+            R.drawable.share_24px,
+            {
+                val shareIntent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(
+                        android.content.Intent.EXTRA_TEXT,
+                        "Check this out on Ehsaanplay!"
+                    )
+                }
+                context.startActivity(
+                    android.content.Intent.createChooser(shareIntent, "Share via Ehsaanplay")
+                )
+            }),
         MenuItemOptionList(
             "Delete",
             R.drawable.delete_24px,
@@ -120,10 +140,11 @@ fun MediaActionsFloatingToolbar(
                 ) {
                     StatusMainActionBtn(
                         onClick = {
-                            if (itemStatus == WatchStatus.WATCHING) {
-                                actions.finishWatching()
-                            } else {
-                                uiState = uiState.copy(showDialog = true)
+                            when (itemStatus) {
+                                WatchStatus.WATCHING -> actions.finishWatching()
+                                WatchStatus.WANT_TO_WATCH,
+                                WatchStatus.INTERRUPTED -> actions.startWatching()
+                                else -> uiState = uiState.copy(showDialog = true)
                             }
                         },
                         itemStatus = itemStatus
