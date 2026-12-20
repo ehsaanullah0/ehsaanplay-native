@@ -42,6 +42,8 @@ fun MediaDetailsScreenHeader(
     seasonUserRating: Double? = 0.0,
     onUpdateRating: (Double) -> Unit,
     isTv: Boolean = false,
+    isFavorite: Boolean = false,
+    onToggleFavorite: (() -> Unit)? = null,
 ) {
     val schemeColor = MaterialTheme.colorScheme
     var showRatingDialog by remember { mutableStateOf(false) }
@@ -105,6 +107,21 @@ fun MediaDetailsScreenHeader(
                             color = MaterialTheme.colorScheme.onPrimary
                         )
                     }
+                }
+            }
+            if (onToggleFavorite != null) {
+                Spacer(Modifier.width(6.dp))
+                FilledIconButton(
+                    onClick = onToggleFavorite,
+                    shapes = IconButtonDefaults.shapes(),
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = if (isFavorite) schemeColor.errorContainer else schemeColor.primary
+                    )
+                ) {
+                    Symbol(
+                        R.drawable.favorite_24px,
+                        color = if (isFavorite) schemeColor.error else schemeColor.onPrimary
+                    )
                 }
             }
             Spacer(Modifier.width(8.dp))

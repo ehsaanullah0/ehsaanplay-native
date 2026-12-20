@@ -177,6 +177,15 @@ fun SettingsScreen(navController: NavController) {
                         onOptionSelected = {
                             prefs.setDefaultTab(it)
                         }
+                    ),
+                    SettingTile.SwitchTile(
+                        leading = { SettingsTileIcon(R.drawable.view_apps_24px) },
+                        title = "Grid view watchlist",
+                        description = "Show movies and series in a 2-column poster grid",
+                        checked = prefs.useGridView,
+                        onCheckedChange = { checked ->
+                            prefs.setUseGridView(checked)
+                        }
                     )
                 )
             )
@@ -283,7 +292,7 @@ fun SettingsScreen(navController: NavController) {
                     SettingTile.ActionTile(
                         leading = { SettingsTileIcon(R.drawable.star_24px) },
                         title = "What's new",
-                        description = "Version 1.1.1 changelog",
+                        description = "Version 1.1.2 changelog",
                         onClick = {
                             navController.navigate(NavRoutes.CHANGELOG)
                         }

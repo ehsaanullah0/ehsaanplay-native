@@ -1,27 +1,34 @@
-# Ehsaanplay
+<img src="https://github.com/PranshulGG/WatchMaster/blob/master/app/src/main/res/drawable/app_icon.png" width="150"/>
 
-A native Kotlin & Jetpack Compose movie and TV series watchlist tracker (`com.ehsaan.play`), customized from [PranshulGG/WatchMaster](https://github.com/PranshulGG/WatchMaster).
+# WatchMaster
 
-## Download
+WatchMaster is an Android watchlist app for tracking TV shows and movies.  
+Built with **Kotlin**, **Jetpack Compose**, and **Material 3 Expressive**, powered by **TMDB**.
 
-Download the latest signed universal compressed release APK from the **[Releases](https://github.com/ehsaanullah0/ehsaanplay-native/releases/latest)** section.
+Organize what you watch. That’s it. That’s the app.
 
-## What's New in v1.1.1
+## 🖼 Screenshots
 
-- **TMDB search fix**: Switched API endpoint to `api.tmdb.org` (avoiding ISP timeouts) and verified live search results return `HTTP 200 OK`.
-- **In-app GitHub updater**: Added update check, auto-update toggle, and themed Material 3 install prompt directly from GitHub Releases.
-- **Material 3 Changelog**: Updated the **What's New** page to use dynamic Material 3 colors and shapes.
-- **Subtle animations & Reduce animations toggle**: Added smooth fade/slide animations with a toggle under **Settings → App looks**.
+<div align="center">
+  <img src="/screenshots/img_1.png" width="250"/>
+<img src="/screenshots/img_2.png" width="250"/>
+<img src="/screenshots/img_3.png" width="250"/>
+</div>
 
-## Building from Source
+## 🚀 Features
 
-1. Create `local.properties` in the project root with your Android SDK path and TMDB API key:
-   ```properties
-   sdk.dir=YOUR_ANDROID_SDK_PATH
-   TMDB_API_KEY=YOUR_TMDB_API_KEY
-   ```
-2. Build the signed release APK:
-   ```bash
-   ./gradlew assembleRelease
-   ```
-   Output: `app/build/outputs/apk/release/app-release.apk`
+- 📺 Browse and track TV shows & movies
+- ⭐ Personal watchlists
+- 🔍 Search powered by **TMDB**
+- 🕒 Track watching / pending / completed titles
+- 🎨 Material 3 Expressive UI
+- ⚡ Smooth, modern Compose experience
+
+## 🧱 Built With
+
+- **Language:** Kotlin
+- **UI:** Jetpack Compose
+- **Design System:** Material 3 Expressive
+- **API:** [TMDB](https://www.themoviedb.org/)
+
+

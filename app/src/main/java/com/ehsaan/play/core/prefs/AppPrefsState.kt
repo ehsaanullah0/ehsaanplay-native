@@ -24,6 +24,9 @@ data class AppPrefsState(
     val autoUpdateEnabled: Boolean,
     val setAutoUpdateEnabled: (Boolean) -> Unit,
 
+    val useGridView: Boolean,
+    val setUseGridView: (Boolean) -> Unit,
+
     val themeVariant: ThemeVariantType,
     val setThemeVariant: (ThemeVariantType) -> Unit,
 

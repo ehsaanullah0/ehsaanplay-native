@@ -14,16 +14,26 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
+data class ContinueWatchingItem(
+    val item: WatchlistItemEntity,
+    val watchedEpisodes: Int,
+    val totalEpisodes: Int,
+    val seasonNumber: Int?,
+    val seasonId: Long?
+)
 
 data class HomeUiState(
     val savedCount: Int = 0,
     val inProgressCount: Int = 0,
     val watchedCount: Int = 0,
     val favoritesCount: Int = 0,
+    val continueWatching: List<ContinueWatchingItem> = emptyList(),
+    val favorites: List<WatchlistItemEntity> = emptyList(),
     val recentlyAdded: List<WatchlistItemEntity> = emptyList()
 )
 
@@ -33,21 +43,42 @@ class HomeScreenViewModel @Inject constructor(
     watchlistRepo: WatchlistRepository
 ) : ViewModel() {
 
-    val uiState: StateFlow<HomeUiState> = watchlistRepo.getWatchlist()
-        .map { items ->
-            HomeUiState(
-                savedCount = items.size,
-                inProgressCount = items.count { it.status == WatchStatus.WATCHING },
-                watchedCount = items.count { it.status == WatchStatus.FINISHED },
-                favoritesCount = items.count { it.isFavorite },
-                recentlyAdded = items.sortedByDescending { it.addedDate }.take(10)
-            )
-        }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = HomeUiState()
+    val uiState: StateFlow<HomeUiState> = combine(
+        watchlistRepo.getWatchlist(),
+        watchlistRepo.getAllSeasons()
+    ) { items, seasons ->
+        val seasonsByShow = seasons.groupBy { it.showId }
+        val watchingItems = items
+            .filter { it.status == WatchStatus.WATCHING }
+            .map { item ->
+                val showSeasons = seasonsByShow[item.id].orEmpty()
+                val activeSeason = showSeasons.firstOrNull { it.status == WatchStatus.WATCHING }
+                    ?: showSeasons.firstOrNull()
+                val watchedEps = showSeasons.sumOf { it.lastEpWatched ?: 0 }
+                val totalEps = showSeasons.sumOf { it.episodeCount }
+                ContinueWatchingItem(
+                    item = item,
+                    watchedEpisodes = watchedEps,
+                    totalEpisodes = totalEps,
+                    seasonNumber = activeSeason?.seasonNumber,
+                    seasonId = activeSeason?.seasonId
+                )
+            }
+
+        HomeUiState(
+            savedCount = items.size,
+            inProgressCount = items.count { it.status == WatchStatus.WATCHING },
+            watchedCount = items.count { it.status == WatchStatus.FINISHED },
+            favoritesCount = items.count { it.isFavorite },
+            continueWatching = watchingItems,
+            favorites = items.filter { it.isFavorite }.sortedByDescending { it.addedDate },
+            recentlyAdded = items.sortedByDescending { it.addedDate }.take(10)
         )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = HomeUiState()
+    )
 
     var trendingDay by mutableStateOf<List<Trending>>(emptyList())
         private set

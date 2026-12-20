@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -145,6 +146,82 @@ fun HomeScreen(
             }
         }
 
+        // Continue Watching section
+        if (uiState.continueWatching.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(28.dp))
+            Text(
+                text = "Continue watching",
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "Pick up right where you left off",
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(14.dp))
+
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                uiState.continueWatching.forEach { entry ->
+                    ContinueWatchingCard(
+                        entry = entry,
+                        onClick = {
+                            if (entry.item.mediaType == "movie") {
+                                navController.navigate(NavRoutes.movieDetail(entry.item.id))
+                            } else if (entry.seasonNumber != null && entry.seasonId != null) {
+                                navController.navigate(
+                                    NavRoutes.tvDetail(entry.item.id, entry.seasonNumber, entry.seasonId)
+                                )
+                            } else {
+                                navController.navigate(NavRoutes.search())
+                            }
+                        }
+                    )
+                }
+            }
+        }
+
+        // Personal Favorites section
+        if (uiState.favorites.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(28.dp))
+            Text(
+                text = "Personal favorites",
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "Titles you hearted",
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(14.dp))
+
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(end = 4.dp)
+            ) {
+                items(
+                    items = uiState.favorites,
+                    key = { "fav_${it.mediaType}_${it.id}" }
+                ) { item ->
+                    RecentlyAddedCard(
+                        item = item,
+                        onClick = {
+                            if (item.mediaType == "movie") {
+                                navController.navigate(NavRoutes.movieDetail(item.id))
+                            } else {
+                                navController.navigate(NavRoutes.search())
+                            }
+                        }
+                    )
+                }
+            }
+        }
+
         Spacer(modifier = Modifier.height(28.dp))
 
         // "Recently added" section
@@ -207,6 +284,86 @@ fun HomeScreen(
 
         // Bottom spacing so content clears floating bottom toolbar
         Spacer(modifier = Modifier.height(120.dp))
+    }
+}
+
+@Composable
+private fun ContinueWatchingCard(
+    entry: ContinueWatchingItem,
+    onClick: () -> Unit
+) {
+    val item = entry.item
+    val posterUrl = item.posterPath?.let { "https://image.tmdb.org/t/p/w185$it" }
+    val progress = if (entry.totalEpisodes > 0) {
+        (entry.watchedEpisodes.toFloat() / entry.totalEpisodes.toFloat()).coerceIn(0f, 1f)
+    } else {
+        0f
+    }
+    val subtitle = if (item.mediaType == "tv" && entry.totalEpisodes > 0) {
+        "${entry.watchedEpisodes} / ${entry.totalEpisodes} eps watched"
+    } else if (item.mediaType == "tv") {
+        "TV show • In progress"
+    } else {
+        "Movie • In progress"
+    }
+
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .width(56.dp)
+                    .height(80.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            ) {
+                if (posterUrl != null) {
+                    AsyncImage(
+                        model = posterUrl,
+                        contentDescription = item.title,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = item.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                LinearProgressIndicator(
+                    progress = { progress },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(6.dp)
+                        .clip(CircleShape),
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                )
+            }
+        }
     }
 }
 
