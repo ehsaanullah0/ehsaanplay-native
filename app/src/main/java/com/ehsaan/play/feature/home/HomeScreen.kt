@@ -25,7 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -65,92 +65,54 @@ fun HomeScreen(
     ) {
         Spacer(modifier = Modifier.height(8.dp))
 
-        // "Your library" summary card (Material Expressive themed)
+        // Personal Library section matching screenshot
+        Text(
+            text = "PERSONAL LIBRARY",
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 2.dp)
+        )
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(
+            text = "Your Cinema\nShelf",
+            style = MaterialTheme.typography.displaySmall,
+            fontWeight = FontWeight.ExtraBold,
+            color = MaterialTheme.colorScheme.onSurface,
+            lineHeight = MaterialTheme.typography.displaySmall.lineHeight
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.28f),
-            border = BorderStroke(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
-            )
+            color = MaterialTheme.colorScheme.primaryContainer
         ) {
             Column(
-                modifier = Modifier.padding(20.dp)
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 22.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(56.dp)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(MaterialTheme.colorScheme.errorContainer),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Symbol(
-                            icon = R.drawable.movie_24px,
-                            color = MaterialTheme.colorScheme.error,
-                            size = 28.dp
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(16.dp))
-                    Column {
-                        Text(
-                            text = "Your library",
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = "Everything you are enjoying, at a glance",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    LibraryStatPill(
-                        count = uiState.savedCount,
-                        label = "Saved",
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    CinemaStatBlock(
+                        label = "MOVIES",
+                        count = uiState.moviesCount,
                         modifier = Modifier.weight(1f)
                     )
-                    LibraryStatPill(
-                        count = uiState.inProgressCount,
-                        label = "In progress",
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    CinemaStatBlock(
+                        label = "TV SERIES",
+                        count = uiState.tvCount,
                         modifier = Modifier.weight(1f)
                     )
                 }
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    LibraryStatPill(
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    CinemaStatBlock(
+                        label = "WATCHED",
                         count = uiState.watchedCount,
-                        label = "Watched",
-                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
                         modifier = Modifier.weight(1f)
                     )
-                    LibraryStatPill(
-                        count = uiState.favoritesCount,
-                        label = "Favorites",
-                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    CinemaStatBlock(
+                        label = "WATCHLIST",
+                        count = uiState.savedCount,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -323,14 +285,36 @@ fun HomeScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun CinemaStatBlock(
+    label: String,
+    count: Int,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.72f)
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = count.toString(),
+            style = MaterialTheme.typography.displaySmall,
+            fontWeight = FontWeight.ExtraBold,
+            color = MaterialTheme.colorScheme.onPrimaryContainer
+        )
+    }
+}
+
 @Composable
 private fun ContinueWatchingCard(
     entry: ContinueWatchingItem,
     onClick: () -> Unit
 ) {
     val item = entry.item
-    val posterUrl = item.posterPath?.let { "https://image.tmdb.org/t/p/w185$it" }
+    val posterUrl = item.posterPath?.let { "https://image.tmdb.org/t/p/w342$it" }
     val moviePct = if (item.mediaType == "movie") {
         PreferencesHelper.getString("movie_progress_${item.id}")?.toFloatOrNull() ?: 0f
     } else 0f
@@ -343,10 +327,10 @@ private fun ContinueWatchingCard(
         0f
     }
 
-    val subtitle = if (item.mediaType == "tv" && entry.totalEpisodes > 0) {
-        "${entry.watchedEpisodes} / ${entry.totalEpisodes} eps watched"
+    val subtitle = if (item.mediaType == "tv" && entry.seasonNumber != null) {
+        "S${entry.seasonNumber} : E${entry.watchedEpisodes}  •  Series"
     } else if (item.mediaType == "movie") {
-        "${moviePct.toInt()}% watched"
+        "${moviePct.toInt()}%  •  Movie"
     } else {
         "In progress"
     }
@@ -355,12 +339,8 @@ private fun ContinueWatchingCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.38f),
-        border = BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f)
-        )
+        shape = RoundedCornerShape(26.dp),
+        color = MaterialTheme.colorScheme.tertiaryContainer
     ) {
         Row(
             modifier = Modifier
@@ -370,9 +350,9 @@ private fun ContinueWatchingCard(
         ) {
             Box(
                 modifier = Modifier
-                    .width(68.dp)
-                    .height(98.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .width(82.dp)
+                    .height(116.dp)
+                    .clip(RoundedCornerShape(16.dp))
                     .background(MaterialTheme.colorScheme.surfaceContainerHighest)
             ) {
                 if (posterUrl != null) {
@@ -384,30 +364,32 @@ private fun ContinueWatchingCard(
                     )
                 }
             }
-            Spacer(modifier = Modifier.width(14.dp))
+            Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = item.title,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 2,
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                    color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.78f)
                 )
-                Spacer(modifier = Modifier.height(10.dp))
-                LinearWavyProgressIndicator(
+                Spacer(modifier = Modifier.height(14.dp))
+                LinearProgressIndicator(
                     progress = { progress },
-                    modifier = Modifier.fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    waveSpeed = 0.dp
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(10.dp)
+                        .clip(CircleShape),
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                    trackColor = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.2f)
                 )
             }
         }

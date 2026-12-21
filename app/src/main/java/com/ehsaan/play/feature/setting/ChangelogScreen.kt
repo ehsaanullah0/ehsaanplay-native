@@ -62,6 +62,32 @@ private data class ChangelogVersion(
 
 private val ehsaanplayChangelog = listOf(
     ChangelogVersion(
+        version = "v1.1.8",
+        items = listOf(
+            ChangelogItem(
+                title = "Your Cinema Shelf Redesign",
+                description = "Redesigned the Personal Library card with bold 2×2 Movies, TV Series, Watched, and Watchlist stats.",
+                icon = R.drawable.movie_24px,
+                badgeShape = CircleShape,
+                colorPair = { it.primaryContainer to it.onPrimaryContainer }
+            ),
+            ChangelogItem(
+                title = "Redesigned Continue Watching",
+                description = "Updated Continue Watching cards in tertiaryContainer with larger posters, S:E subtitle, and thick rounded progress bar.",
+                icon = R.drawable.home_filled_24px,
+                badgeShape = CutCornerShape(10.dp),
+                colorPair = { it.tertiaryContainer to it.onTertiaryContainer }
+            ),
+            ChangelogItem(
+                title = "Bottom Nav & Rounded-Square Search",
+                description = "Highlighted active tab in primary color and reshaped the search button into a rounded-square tertiaryContainer button.",
+                icon = R.drawable.search_24px,
+                badgeShape = RoundedCornerShape(12.dp),
+                colorPair = { it.secondaryContainer to it.onSecondaryContainer }
+            )
+        )
+    ),
+    ChangelogVersion(
         version = "v1.1.7",
         items = listOf(
             ChangelogItem(

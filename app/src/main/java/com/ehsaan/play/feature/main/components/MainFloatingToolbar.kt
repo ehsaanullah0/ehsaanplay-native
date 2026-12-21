@@ -115,13 +115,13 @@ fun MainFloatingToolbar(
                                     ),
                                     colors = ToggleButtonDefaults.toggleButtonColors(
                                         containerColor = Color.Transparent,
-                                        checkedContainerColor = colorScheme.surfaceContainer
+                                        checkedContainerColor = colorScheme.primary
                                     ),
                                 ) {
                                     Crossfade(selectedItem == index, label = "nav_icon") {
                                         if (it) Symbol(
                                             selectedIcons[index],
-                                            color = colorScheme.onSurface,
+                                            color = colorScheme.onPrimary,
                                             size = 20.dp
                                         ) else Symbol(
                                             unSelectedIcons[index],
@@ -141,7 +141,7 @@ fun MainFloatingToolbar(
                                             maxLines = 1,
                                             softWrap = false,
                                             overflow = TextOverflow.Clip,
-                                            color = if (selectedItem == index) colorScheme.onSurface else colorScheme.onSecondaryContainer,
+                                            color = if (selectedItem == index) colorScheme.onPrimary else colorScheme.onPrimaryContainer,
                                             modifier = Modifier.padding(start = ButtonDefaults.IconSpacing)
                                         )
                                     }
@@ -154,7 +154,7 @@ fun MainFloatingToolbar(
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            // Compact circular search/add button matching Search window toolbar colors
+            // Rounded-square search button inspired by the Search screen
             Tooltip(
                 if (selectedItem == 0) "Search" else if (selectedItem == 1) "Add movie" else "Add tv series",
                 preferredPosition = TooltipAnchorPosition.Above,
@@ -162,10 +162,10 @@ fun MainFloatingToolbar(
             ) {
                 FilledIconButton(
                     modifier = Modifier.size(48.dp),
-                    shape = CircleShape,
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
                     colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = colorScheme.onPrimaryContainer,
-                        contentColor = colorScheme.primaryContainer
+                        containerColor = colorScheme.tertiaryContainer,
+                        contentColor = colorScheme.onTertiaryContainer
                     ),
                     onClick = {
                         navController.navigate(NavRoutes.search(SearchType.MULTI))
@@ -173,7 +173,7 @@ fun MainFloatingToolbar(
                 ) {
                     Symbol(
                         if (selectedItem == 0) R.drawable.search_24px else R.drawable.add_24px,
-                        color = colorScheme.primaryContainer,
+                        color = colorScheme.onTertiaryContainer,
                         size = 20.dp
                     )
                 }

@@ -29,6 +29,8 @@ data class ContinueWatchingItem(
 
 data class HomeUiState(
     val savedCount: Int = 0,
+    val moviesCount: Int = 0,
+    val tvCount: Int = 0,
     val inProgressCount: Int = 0,
     val watchedCount: Int = 0,
     val favoritesCount: Int = 0,
@@ -74,6 +76,8 @@ class HomeScreenViewModel @Inject constructor(
 
         HomeUiState(
             savedCount = items.size,
+            moviesCount = items.count { it.mediaType == "movie" },
+            tvCount = items.count { it.mediaType == "tv" },
             inProgressCount = items.count { it.status == WatchStatus.WATCHING },
             watchedCount = items.count { it.status == WatchStatus.FINISHED },
             favoritesCount = items.count { it.isFavorite },
