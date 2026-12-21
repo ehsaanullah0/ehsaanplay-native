@@ -86,7 +86,11 @@ fun HomeScreen(
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.primaryContainer
+            color = androidx.compose.ui.graphics.lerp(
+                MaterialTheme.colorScheme.primaryContainer,
+                androidx.compose.ui.graphics.Color.Black,
+                0.24f
+            )
         ) {
             Column(
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 22.dp),
@@ -340,7 +344,11 @@ private fun ContinueWatchingCard(
             .fillMaxWidth()
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(26.dp),
-        color = MaterialTheme.colorScheme.tertiaryContainer
+        color = androidx.compose.ui.graphics.lerp(
+            MaterialTheme.colorScheme.tertiaryContainer,
+            androidx.compose.ui.graphics.Color.Black,
+            0.22f
+        )
     ) {
         Row(
             modifier = Modifier

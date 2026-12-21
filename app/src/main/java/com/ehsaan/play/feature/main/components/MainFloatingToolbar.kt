@@ -92,7 +92,14 @@ fun MainFloatingToolbar(
             HorizontalFloatingToolbar(
                 expandedShadowElevation = 2.dp,
                 scrollBehavior = null,
-                colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
+                colors = FloatingToolbarDefaults.standardFloatingToolbarColors(
+                    toolbarContainerColor = androidx.compose.ui.graphics.lerp(
+                        colorScheme.primaryContainer,
+                        Color.Black,
+                        0.22f
+                    ),
+                    toolbarContentColor = colorScheme.onPrimaryContainer
+                ),
                 expanded = true,
                 content = {
                     Row(
@@ -164,7 +171,11 @@ fun MainFloatingToolbar(
                     modifier = Modifier.size(48.dp),
                     shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
                     colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = colorScheme.tertiaryContainer,
+                        containerColor = androidx.compose.ui.graphics.lerp(
+                            colorScheme.tertiaryContainer,
+                            Color.Black,
+                            0.22f
+                        ),
                         contentColor = colorScheme.onTertiaryContainer
                     ),
                     onClick = {

@@ -54,6 +54,7 @@ import com.ehsaan.play.core.ui.components.media.MediaChip
 import com.ehsaan.play.core.ui.components.media.MediaSectionCard
 import com.ehsaan.play.core.ui.components.media.PosterBox
 import com.ehsaan.play.core.ui.theme.ShapeRadius
+import kotlinx.coroutines.launch
 
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
@@ -286,10 +287,29 @@ fun PersonScreen(id: Long, navController: NavController) {
                                         ) {
                                             Text("Cancel")
                                         }
+                                        val ctx = androidx.compose.ui.platform.LocalContext.current
+                                        val scope = androidx.compose.runtime.rememberCoroutineScope()
                                         androidx.compose.material3.Button(
                                             onClick = {
                                                 selectedCredit = null
-                                                navController.navigate(com.ehsaan.play.core.ui.navigation.NavRoutes.search())
+                                                scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                                                    val db = com.ehsaan.play.data.local.WatchMasterDatabase.getInstance(ctx)
+                                                    db.watchlistDao().insert(
+                                                        com.ehsaan.play.data.local.entity.WatchlistItemEntity(
+                                                            id = c.id,
+                                                            mediaType = c.media_type ?: "movie",
+                                                            title = cTitle,
+                                                            overview = null,
+                                                            posterPath = c.poster_path,
+                                                            backdropPath = null,
+                                                            genreIds = null,
+                                                            releaseDate = c.release_date ?: c.first_air_date,
+                                                            addedDate = java.time.Instant.now(),
+                                                            avgRating = c.vote_average
+                                                        )
+                                                    )
+                                                    com.ehsaan.play.core.ui.snackbar.SnackbarManager.show("Added \"$cTitle\" to watchlist")
+                                                }
                                             },
                                             colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                                                 containerColor = MaterialTheme.colorScheme.primaryContainer,
