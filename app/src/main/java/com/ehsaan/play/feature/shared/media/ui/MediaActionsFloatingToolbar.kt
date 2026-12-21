@@ -70,6 +70,7 @@ fun MediaActionsFloatingToolbar(
     actions: FloatingToolbarMediaActionsParams,
     isPinned: Boolean = false,
     isTv: Boolean = false,
+    mediaId: Long = -1L,
 ) {
 
     val systemInsets = WindowInsets.systemBars.asPaddingValues()
@@ -204,7 +205,12 @@ fun MediaActionsFloatingToolbar(
                                         },
                                         onClick = {
                                             showListPopup = false
-                                            SnackbarManager.show("Selected list: ${listItem.name}")
+                                            if (mediaId != -1L) {
+                                                listsViewModel.addMediaToList(listItem.id, mediaId)
+                                                SnackbarManager.show("Added to ${listItem.name}")
+                                            } else {
+                                                SnackbarManager.show("Selected list: ${listItem.name}")
+                                            }
                                         }
                                     )
                                 }

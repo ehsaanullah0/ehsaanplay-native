@@ -172,12 +172,59 @@ fun PersonScreen(id: Long, navController: NavController) {
                         title = "See their work",
                         titleIcon = R.drawable.movie_24px
                     ) {
-                        Text(
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                            text = "Tap the search button to explore movies and TV shows featuring ${data.name}.",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodyMedium
-                        )
+                        val creditItems = viewModel.credits
+                        if (creditItems.isEmpty()) {
+                            Text(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                                text = "No credits available yet.",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        } else {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                creditItems.chunked(2).forEach { pair ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        pair.forEach { credit ->
+                                            val title = credit.title ?: credit.name ?: "Untitled"
+                                            val year = (credit.release_date ?: credit.first_air_date)?.take(4).orEmpty()
+                                            val typeLabel = if (credit.media_type == "tv") "Series" else "Movie"
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                PosterBox(
+                                                    posterUrl = "https://image.tmdb.org/t/p/w342${credit.poster_path}",
+                                                    apiPath = credit.poster_path,
+                                                    width = 160.dp,
+                                                    height = 220.dp,
+                                                    cornerRadius = ShapeRadius.Medium
+                                                )
+                                                Gap(6.dp)
+                                                Text(
+                                                    text = title,
+                                                    style = MaterialTheme.typography.labelLarge,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = MaterialTheme.colorScheme.onSurface,
+                                                    maxLines = 1
+                                                )
+                                                Text(
+                                                    text = if (year.isNotBlank()) "$year • $typeLabel" else typeLabel,
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    maxLines = 1
+                                                )
+                                            }
+                                        }
+                                        if (pair.size == 1) Spacer(Modifier.weight(1f))
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
 

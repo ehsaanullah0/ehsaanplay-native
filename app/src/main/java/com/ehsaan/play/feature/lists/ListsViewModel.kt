@@ -84,6 +84,20 @@ class ListsViewModel @Inject constructor(
         repo.deleteCustomList(id)
     }
 
+    fun addMediaToList(listId: Long, mediaId: Long) = viewModelScope.launch {
+        val existing = repo.getCustomListById(listId) ?: return@launch
+        if (!existing.ids.contains(mediaId)) {
+            val updatedIds = existing.ids + mediaId
+            repo.updateCustomList(
+                id = existing.id,
+                name = existing.name,
+                description = existing.description,
+                movieIds = updatedIds,
+                icon = existing.icon ?: MediaListsIcons.FOLDER
+            )
+        }
+    }
+
     fun showCustomListScreenSheet() {
         _uiState.value = _uiState.value.copy(isSheetOpen = true)
     }

@@ -23,6 +23,9 @@ class PersonViewModel @Inject constructor(
     var personData by mutableStateOf<PersonEntity?>(null)
         private set
 
+    var credits by mutableStateOf<List<com.ehsaan.play.core.network.PersonCreditDto>>(emptyList())
+        private set
+
     var loading by mutableStateOf(true)
         private set
 
@@ -64,6 +67,12 @@ class PersonViewModel @Inject constructor(
 
             personData = person
             personDataCache.put(personId, person)
+            credits = try {
+                personRepository.fetchPersonCredits(personId)
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                emptyList()
+            }
         }
 
     }

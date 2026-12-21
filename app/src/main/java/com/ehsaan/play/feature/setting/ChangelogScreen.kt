@@ -62,6 +62,25 @@ private data class ChangelogVersion(
 
 private val ehsaanplayChangelog = listOf(
     ChangelogVersion(
+        version = "v1.1.6",
+        items = listOf(
+            ChangelogItem(
+                title = "See Their Work (2-Column Grid)",
+                description = "Actor profiles now fetch combined TMDB credits and display movies & TV shows in a 2-column poster grid.",
+                icon = R.drawable.movie_24px,
+                badgeShape = CircleShape,
+                colorPair = { it.primaryContainer to it.onPrimaryContainer }
+            ),
+            ChangelogItem(
+                title = "Real Custom List Persistence",
+                description = "Wired Add-to-List popup to persist selected titles directly into Room custom lists.",
+                icon = R.drawable.lists_24px,
+                badgeShape = CutCornerShape(10.dp),
+                colorPair = { it.secondaryContainer to it.onSecondaryContainer }
+            )
+        )
+    ),
+    ChangelogVersion(
         version = "v1.1.5",
         items = listOf(
             ChangelogItem(

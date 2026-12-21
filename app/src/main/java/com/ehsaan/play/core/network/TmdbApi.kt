@@ -146,6 +146,21 @@ data class TvSeasonEpisodeDto(
 )
 
 
+data class PersonCombinedCreditsResponse(
+    val cast: List<PersonCreditDto> = emptyList()
+)
+
+data class PersonCreditDto(
+    val id: Long,
+    val title: String? = null,
+    val name: String? = null,
+    val media_type: String? = null,
+    val poster_path: String? = null,
+    val release_date: String? = null,
+    val first_air_date: String? = null,
+    val vote_average: Double = 0.0
+)
+
 interface TmdbApi {
     @GET
     suspend fun search(
@@ -190,6 +205,12 @@ interface TmdbApi {
     suspend fun getPersonData(
         @Path("person_id") personId: Long
     ): Response<PersonEntity>
+
+    @GET("person/{person_id}/combined_credits")
+    suspend fun getPersonCombinedCredits(
+        @Path("person_id") personId: Long,
+        @Query("language") language: String = "en-US"
+    ): Response<PersonCombinedCreditsResponse>
 
     @GET("trending/{media}/day")
     suspend fun getTrendingDay(
