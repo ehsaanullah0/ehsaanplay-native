@@ -5,7 +5,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.ehsaan.play.core.prefs.AppPrefs.initPrefs
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -13,7 +12,6 @@ import dagger.hilt.android.AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3ExpressiveApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
         initPrefs(this)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

@@ -62,6 +62,46 @@ private data class ChangelogVersion(
 
 private val ehsaanplayChangelog = listOf(
     ChangelogVersion(
+        version = "v1.1.7",
+        items = listOf(
+            ChangelogItem(
+                title = "Grid View Everywhere",
+                description = "Added 2-column watchlist card grid to Custom Lists and Interrupted lists, and enabled grid view by default.",
+                icon = R.drawable.view_apps_24px,
+                badgeShape = CircleShape,
+                colorPair = { it.primaryContainer to it.onPrimaryContainer }
+            ),
+            ChangelogItem(
+                title = "Unified Toolbar Colors",
+                description = "Matched the bottom navigation pill and circular search button colors to the Search window toolbar.",
+                icon = R.drawable.search_24px,
+                badgeShape = CutCornerShape(10.dp),
+                colorPair = { it.secondaryContainer to it.onSecondaryContainer }
+            ),
+            ChangelogItem(
+                title = "See Their Work Bottom Sheet",
+                description = "Replaced the alert dialog with a Material 3 bottom sheet matching the Search window's add-to-watchlist prompt.",
+                icon = R.drawable.movie_24px,
+                badgeShape = RoundedCornerShape(12.dp),
+                colorPair = { it.tertiaryContainer to it.onTertiaryContainer }
+            ),
+            ChangelogItem(
+                title = "Smart Progress & Episode Sync",
+                description = "0% resets to Pending, 1-99% sets Watching, 100% / last episode opens rating dialog, and ticking an episode auto-marks previous ones.",
+                icon = R.drawable.check_24px,
+                badgeShape = CircleShape,
+                colorPair = { it.primaryContainer to it.onPrimaryContainer }
+            ),
+            ChangelogItem(
+                title = "Expressive Home Cards & No Old Splash",
+                description = "Removed the old WatchMaster splash window, themed Your Library with red icon & expressive pills, and enlarged Continue Watching with static wavy progress bars.",
+                icon = R.drawable.home_filled_24px,
+                badgeShape = RoundedCornerShape(topStart = 18.dp, bottomEnd = 18.dp, topEnd = 6.dp, bottomStart = 6.dp),
+                colorPair = { it.secondaryContainer to it.onSecondaryContainer }
+            )
+        )
+    ),
+    ChangelogVersion(
         version = "v1.1.6",
         items = listOf(
             ChangelogItem(

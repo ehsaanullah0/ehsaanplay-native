@@ -92,10 +92,7 @@ fun MainFloatingToolbar(
             HorizontalFloatingToolbar(
                 expandedShadowElevation = 2.dp,
                 scrollBehavior = null,
-                colors = FloatingToolbarDefaults.standardFloatingToolbarColors(
-                    toolbarContainerColor = colorScheme.secondaryContainer,
-                    toolbarContentColor = colorScheme.onSecondaryContainer
-                ),
+                colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
                 expanded = true,
                 content = {
                     Row(
@@ -128,7 +125,7 @@ fun MainFloatingToolbar(
                                             size = 20.dp
                                         ) else Symbol(
                                             unSelectedIcons[index],
-                                            color = colorScheme.onSecondaryContainer,
+                                            color = colorScheme.onPrimaryContainer,
                                             size = 20.dp
                                         )
                                     }
@@ -157,7 +154,7 @@ fun MainFloatingToolbar(
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            // Compact tertiary Material Expressive color circular search/add button
+            // Compact circular search/add button matching Search window toolbar colors
             Tooltip(
                 if (selectedItem == 0) "Search" else if (selectedItem == 1) "Add movie" else "Add tv series",
                 preferredPosition = TooltipAnchorPosition.Above,
@@ -167,8 +164,8 @@ fun MainFloatingToolbar(
                     modifier = Modifier.size(48.dp),
                     shape = CircleShape,
                     colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = colorScheme.tertiaryContainer,
-                        contentColor = colorScheme.onTertiaryContainer
+                        containerColor = colorScheme.onPrimaryContainer,
+                        contentColor = colorScheme.primaryContainer
                     ),
                     onClick = {
                         navController.navigate(NavRoutes.search(SearchType.MULTI))
@@ -176,7 +173,7 @@ fun MainFloatingToolbar(
                 ) {
                     Symbol(
                         if (selectedItem == 0) R.drawable.search_24px else R.drawable.add_24px,
-                        color = colorScheme.onTertiaryContainer,
+                        color = colorScheme.primaryContainer,
                         size = 20.dp
                     )
                 }

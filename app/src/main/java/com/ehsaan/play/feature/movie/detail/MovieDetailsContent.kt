@@ -159,15 +159,26 @@ fun MovieDetailsContent(
                                     PreferencesHelper.setString(prefKey, value.toInt().toString())
                                 },
                                 onValueChangeFinished = {
-                                    if (progressPct >= 99.5f) {
-                                        progressPct = 100f
-                                        PreferencesHelper.setString(prefKey, "100")
-                                        if (!isFinished) {
-                                            watchlistViewModel.finish(watchlistItem.id)
-                                            SnackbarManager.show("Marked as Watched!")
+                                    when {
+                                        progressPct >= 99.5f -> {
+                                            progressPct = 100f
+                                            PreferencesHelper.setString(prefKey, "100")
+                                            if (!isFinished) {
+                                                viewModel.showRatingDialog()
+                                            }
                                         }
-                                    } else if (progressPct > 0f && watchlistItem.status == WatchStatus.WANT_TO_WATCH) {
-                                        watchlistViewModel.start(watchlistItem.id)
+                                        progressPct <= 0.5f -> {
+                                            progressPct = 0f
+                                            PreferencesHelper.setString(prefKey, "0")
+                                            if (watchlistItem.status != WatchStatus.WANT_TO_WATCH) {
+                                                watchlistViewModel.reset(watchlistItem.id)
+                                            }
+                                        }
+                                        else -> {
+                                            if (watchlistItem.status != WatchStatus.WATCHING) {
+                                                watchlistViewModel.start(watchlistItem.id)
+                                            }
+                                        }
                                     }
                                 },
                                 valueRange = 0f..100f,

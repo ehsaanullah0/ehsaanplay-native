@@ -56,6 +56,7 @@ import com.ehsaan.play.core.ui.components.media.PosterBox
 import com.ehsaan.play.core.ui.theme.ShapeRadius
 
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun PersonScreen(id: Long, navController: NavController) {
 
@@ -180,34 +181,127 @@ fun PersonScreen(id: Long, navController: NavController) {
                         if (selectedCredit != null) {
                             val c = selectedCredit!!
                             val cTitle = c.title ?: c.name ?: "Untitled"
-                            androidx.compose.material3.AlertDialog(
+                            val cYear = (c.release_date ?: c.first_air_date)?.take(4).orEmpty()
+                            val cType = if (c.media_type == "tv") "Series" else "Movie"
+                            val cRating = if (c.vote_average > 0.0) {
+                                String.format(java.util.Locale.US, "%.1f", c.vote_average)
+                            } else null
+                            androidx.compose.material3.ModalBottomSheet(
                                 onDismissRequest = { selectedCredit = null },
-                                title = { Text(cTitle) },
-                                text = {
-                                    Text(
-                                        "Would you like to search and add \"$cTitle\" to your watchlist?",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                },
-                                confirmButton = {
-                                    androidx.compose.material3.Button(
-                                        onClick = {
-                                            selectedCredit = null
-                                            navController.navigate(com.ehsaan.play.core.ui.navigation.NavRoutes.search())
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 20.dp)
+                                        .padding(bottom = 28.dp),
+                                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                                    ) {
+                                        PosterBox(
+                                            posterUrl = "https://image.tmdb.org/t/p/w342${c.poster_path}",
+                                            apiPath = c.poster_path,
+                                            width = 96.dp,
+                                            height = 140.dp,
+                                            cornerRadius = ShapeRadius.Medium
+                                        )
+                                        Column(
+                                            modifier = Modifier.weight(1f),
+                                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            Text(
+                                                text = cTitle,
+                                                style = MaterialTheme.typography.headlineSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                                if (cYear.isNotBlank()) {
+                                                    Surface(
+                                                        shape = RoundedCornerShape(ShapeRadius.Full),
+                                                        color = MaterialTheme.colorScheme.secondaryContainer
+                                                    ) {
+                                                        Text(
+                                                            text = cYear,
+                                                            style = MaterialTheme.typography.labelMedium,
+                                                            fontWeight = FontWeight.SemiBold,
+                                                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                                        )
+                                                    }
+                                                }
+                                                if (cRating != null) {
+                                                    Surface(
+                                                        shape = RoundedCornerShape(ShapeRadius.Full),
+                                                        color = MaterialTheme.colorScheme.tertiaryContainer
+                                                    ) {
+                                                        Row(
+                                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                                            verticalAlignment = Alignment.CenterVertically
+                                                        ) {
+                                                            Symbol(
+                                                                icon = R.drawable.star_24px,
+                                                                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                                                size = 13.dp
+                                                            )
+                                                            Gap(horizontal = 4.dp)
+                                                            Text(
+                                                                text = cRating,
+                                                                style = MaterialTheme.typography.labelMedium,
+                                                                fontWeight = FontWeight.Bold,
+                                                                color = MaterialTheme.colorScheme.onTertiaryContainer
+                                                            )
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            Surface(
+                                                shape = RoundedCornerShape(ShapeRadius.Full),
+                                                color = MaterialTheme.colorScheme.surfaceContainerHighest
+                                            ) {
+                                                Text(
+                                                    text = cType,
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                                                )
+                                            }
                                         }
-                                    ) {
-                                        Text("Add to watchlist")
                                     }
-                                },
-                                dismissButton = {
-                                    androidx.compose.material3.TextButton(
-                                        onClick = { selectedCredit = null }
+
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                                     ) {
-                                        Text("Cancel")
+                                        androidx.compose.material3.Button(
+                                            onClick = { selectedCredit = null },
+                                            colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                                                containerColor = MaterialTheme.colorScheme.errorContainer,
+                                                contentColor = MaterialTheme.colorScheme.onErrorContainer
+                                            ),
+                                            modifier = Modifier.weight(0.4f).height(50.dp)
+                                        ) {
+                                            Text("Cancel")
+                                        }
+                                        androidx.compose.material3.Button(
+                                            onClick = {
+                                                selectedCredit = null
+                                                navController.navigate(com.ehsaan.play.core.ui.navigation.NavRoutes.search())
+                                            },
+                                            colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                            ),
+                                            modifier = Modifier.weight(0.6f).height(50.dp)
+                                        ) {
+                                            Text("Add to watchlist")
+                                        }
                                     }
                                 }
-                            )
+                            }
                         }
 
                         if (creditItems.isEmpty()) {

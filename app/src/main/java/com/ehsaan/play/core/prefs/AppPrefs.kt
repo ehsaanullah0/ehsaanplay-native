@@ -14,8 +14,8 @@ object AppPrefs {
     private val _isAmoledBlack = mutableStateOf(false)
     private val _reduceAnimations = mutableStateOf(false)
     private val _autoUpdateEnabled = mutableStateOf(true)
-    private val _useGridView = mutableStateOf(false)
-    private val _useListGridView = mutableStateOf(false)
+    private val _useGridView = mutableStateOf(true)
+    private val _useListGridView = mutableStateOf(true)
     private val _onlineArtworkOnly = mutableStateOf(false)
     private val _defaultTab = mutableStateOf("Home")
     private val _customTmdbApiKey = mutableStateOf("")
@@ -40,8 +40,8 @@ object AppPrefs {
         _isAmoledBlack.value = PreferencesHelper.getBool("isAmoledBlack") ?: false
         _reduceAnimations.value = PreferencesHelper.getBool("reduceAnimations") ?: false
         _autoUpdateEnabled.value = PreferencesHelper.getBool("autoUpdateEnabled") ?: true
-        _useGridView.value = PreferencesHelper.getBool("useGridView") ?: false
-        _useListGridView.value = PreferencesHelper.getBool("useListGridView") ?: false
+        _useGridView.value = PreferencesHelper.getBool("useGridView") ?: true
+        _useListGridView.value = PreferencesHelper.getBool("useListGridView") ?: true
         _onlineArtworkOnly.value = PreferencesHelper.getBool("onlineArtworkOnly") ?: false
         _themeVariant.value =
             PreferencesHelper.getString("theme_variant")

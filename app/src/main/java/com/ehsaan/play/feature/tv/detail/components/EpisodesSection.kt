@@ -166,11 +166,6 @@ fun EpisodesSection(
                                 episode = item,
                                 modifier = Modifier.weight(1f),
                                 onClick = {
-                                    if (season.status == WatchStatus.WANT_TO_WATCH || season.status == WatchStatus.FINISHED) {
-                                        currentEp = item
-                                        showSheet = true
-                                        return@EpisodePillItem
-                                    }
                                     if (item.isWatched) {
                                         viewModel.markEpUnWatched(
                                             item.epId,
@@ -178,11 +173,13 @@ fun EpisodesSection(
                                             item.episode_number
                                         )
                                     } else {
-                                        viewModel.markEpWatched(
-                                            item.epId,
-                                            season.seasonId,
-                                            item.episode_number
-                                        )
+                                        // Auto-mark this episode and all previous episodes
+                                        if (item.episode_number >= episodes.size) {
+                                            viewModel.markAllEpsWatched(season.seasonId, episodes.size)
+                                            viewModel.showRatingDialog()
+                                        } else {
+                                            viewModel.markEpWatchedFromCount(season.seasonId, item.episode_number)
+                                        }
                                     }
                                 }
                             )
