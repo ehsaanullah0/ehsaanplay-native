@@ -36,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -80,11 +81,14 @@ fun MainFloatingToolbar(
             .zIndex(1f),
         contentAlignment = Alignment.BottomCenter
     ) {
+        // Unified auto-hide on scroll for both navigation pill AND search button together
         Row(
+            modifier = Modifier.graphicsLayer {
+                translationY = -scrollBehavior.state.offset
+            },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
-            // Keep scrollBehavior = null so the pill and circular action button never misalign during scroll
             HorizontalFloatingToolbar(
                 expandedShadowElevation = 2.dp,
                 scrollBehavior = null,
@@ -95,16 +99,16 @@ fun MainFloatingToolbar(
                 expanded = true,
                 content = {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         labelList.forEachIndexed { index, label ->
                             Tooltip(
                                 label,
                                 preferredPosition = TooltipAnchorPosition.Above,
-                                spacing = 10.dp
+                                spacing = 8.dp
                             ) {
                                 ToggleButton(
-                                    modifier = Modifier.height(48.dp),
+                                    modifier = Modifier.height(40.dp),
                                     checked = selectedItem == index,
                                     onCheckedChange = { onItemSelected(index) },
                                     shapes = ToggleButtonDefaults.shapes(
@@ -120,10 +124,12 @@ fun MainFloatingToolbar(
                                     Crossfade(selectedItem == index, label = "nav_icon") {
                                         if (it) Symbol(
                                             selectedIcons[index],
-                                            color = colorScheme.onSurface
+                                            color = colorScheme.onSurface,
+                                            size = 20.dp
                                         ) else Symbol(
                                             unSelectedIcons[index],
-                                            color = colorScheme.onPrimaryContainer
+                                            color = colorScheme.onSecondaryContainer,
+                                            size = 20.dp
                                         )
                                     }
                                     AnimatedVisibility(
@@ -133,12 +139,12 @@ fun MainFloatingToolbar(
                                     ) {
                                         Text(
                                             text = label,
-                                            fontSize = 16.sp,
-                                            lineHeight = 24.sp,
+                                            fontSize = 14.sp,
+                                            lineHeight = 20.sp,
                                             maxLines = 1,
                                             softWrap = false,
                                             overflow = TextOverflow.Clip,
-                                            color = if (selectedItem == index) colorScheme.onSurface else colorScheme.onPrimaryContainer,
+                                            color = if (selectedItem == index) colorScheme.onSurface else colorScheme.onSecondaryContainer,
                                             modifier = Modifier.padding(start = ButtonDefaults.IconSpacing)
                                         )
                                     }
@@ -149,16 +155,16 @@ fun MainFloatingToolbar(
                 },
             )
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(8.dp))
 
-            // Tertiary Material Expressive color circular search/add button
+            // Compact tertiary Material Expressive color circular search/add button
             Tooltip(
                 if (selectedItem == 0) "Search" else if (selectedItem == 1) "Add movie" else "Add tv series",
                 preferredPosition = TooltipAnchorPosition.Above,
-                spacing = 10.dp
+                spacing = 8.dp
             ) {
                 FilledIconButton(
-                    modifier = Modifier.size(56.dp),
+                    modifier = Modifier.size(48.dp),
                     shape = CircleShape,
                     colors = IconButtonDefaults.filledIconButtonColors(
                         containerColor = colorScheme.tertiaryContainer,
@@ -171,7 +177,7 @@ fun MainFloatingToolbar(
                     Symbol(
                         if (selectedItem == 0) R.drawable.search_24px else R.drawable.add_24px,
                         color = colorScheme.onTertiaryContainer,
-                        size = 24.dp
+                        size = 20.dp
                     )
                 }
             }

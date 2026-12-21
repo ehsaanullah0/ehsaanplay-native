@@ -86,12 +86,19 @@ fun ViewListScreen(navController: NavController, id: Long) {
     val customListsLoading by viewModel.isLoading.collectAsStateWithLifecycle(initialValue = true)
     val customLists by viewModel.customLists.collectAsStateWithLifecycle(initialValue = emptyList())
 
-    val customListEntity = customLists.find { it.id == id }
+    val isInterruptedList = id == -999L
+    val customListEntity = if (isInterruptedList) null else customLists.find { it.id == id }
 
-    val movies =
+    val movies = if (isInterruptedList) {
+        watchlistItems.filter { it.mediaType == "movie" && it.status == com.ehsaan.play.core.model.WatchStatus.INTERRUPTED }
+    } else {
         watchlistItems.filter { it.mediaType == "movie" && customListEntity?.ids?.contains(it.id) == true }
-    val tv =
+    }
+    val tv = if (isInterruptedList) {
+        watchlistItems.filter { it.mediaType == "tv" && it.status == com.ehsaan.play.core.model.WatchStatus.INTERRUPTED }
+    } else {
         watchlistItems.filter { it.mediaType == "tv" && customListEntity?.ids?.contains(it.id) == true }
+    }
 
     val isPinned = !(customListEntity?.isPinned ?: false)
 
@@ -111,13 +118,13 @@ fun ViewListScreen(navController: NavController, id: Long) {
 
 
     LargeTopBarScaffold(
-        title = customListEntity?.name ?: "List",
+        title = if (isInterruptedList) "Interrupted" else (customListEntity?.name ?: "List"),
         navigationIcon = { NavigateUpBtn(navController) },
         actions = {
             AvatarIcon(
-                customListEntity?.icon?.toIcon() ?: R.drawable.folder_24px,
-                MaterialTheme.colorScheme.tertiaryContainer,
-                MaterialTheme.colorScheme.onTertiaryContainer
+                if (isInterruptedList) R.drawable.pause_24px else (customListEntity?.icon?.toIcon() ?: R.drawable.folder_24px),
+                if (isInterruptedList) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.tertiaryContainer,
+                if (isInterruptedList) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onTertiaryContainer
             )
             Gap(horizontal = 8.dp)
         },

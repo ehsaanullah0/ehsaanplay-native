@@ -108,7 +108,7 @@ fun ListsScreenContent(
                 headline = "Interrupted",
                 description = "${interruptedItems.size} paused title${if (interruptedItems.size == 1) "" else "s"}",
                 shapes = RoundedCornerShape(22.dp),
-                onClick = { showInterruptedDialog = true },
+                onClick = { onClick(-999L) },
                 leading = {
                     AvatarIcon(
                         R.drawable.pause_24px,
