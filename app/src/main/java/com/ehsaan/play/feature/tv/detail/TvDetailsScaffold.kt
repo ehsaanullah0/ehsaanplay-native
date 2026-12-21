@@ -75,7 +75,8 @@ fun TvDetailsScaffold(
                     },
                 ),
                 isPinned = isSeriesPinned,
-                isTv = true
+                isTv = true,
+                mediaId = id
             )
         },
 

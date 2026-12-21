@@ -7,6 +7,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -173,6 +174,42 @@ fun PersonScreen(id: Long, navController: NavController) {
                         titleIcon = R.drawable.movie_24px
                     ) {
                         val creditItems = viewModel.credits
+                        var selectedCredit by remember {
+                            mutableStateOf<com.ehsaan.play.core.network.PersonCreditDto?>(null)
+                        }
+                        if (selectedCredit != null) {
+                            val c = selectedCredit!!
+                            val cTitle = c.title ?: c.name ?: "Untitled"
+                            androidx.compose.material3.AlertDialog(
+                                onDismissRequest = { selectedCredit = null },
+                                title = { Text(cTitle) },
+                                text = {
+                                    Text(
+                                        "Would you like to search and add \"$cTitle\" to your watchlist?",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                },
+                                confirmButton = {
+                                    androidx.compose.material3.Button(
+                                        onClick = {
+                                            selectedCredit = null
+                                            navController.navigate(com.ehsaan.play.core.ui.navigation.NavRoutes.search())
+                                        }
+                                    ) {
+                                        Text("Add to watchlist")
+                                    }
+                                },
+                                dismissButton = {
+                                    androidx.compose.material3.TextButton(
+                                        onClick = { selectedCredit = null }
+                                    ) {
+                                        Text("Cancel")
+                                    }
+                                }
+                            )
+                        }
+
                         if (creditItems.isEmpty()) {
                             Text(
                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -196,7 +233,15 @@ fun PersonScreen(id: Long, navController: NavController) {
                                             val title = credit.title ?: credit.name ?: "Untitled"
                                             val year = (credit.release_date ?: credit.first_air_date)?.take(4).orEmpty()
                                             val typeLabel = if (credit.media_type == "tv") "Series" else "Movie"
-                                            Column(modifier = Modifier.weight(1f)) {
+                                            val ratingText = if (credit.vote_average > 0.0) {
+                                                String.format(java.util.Locale.US, "%.1f", credit.vote_average)
+                                            } else null
+                                            Column(
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .clip(RoundedCornerShape(ShapeRadius.Medium))
+                                                    .clickable { selectedCredit = credit }
+                                            ) {
                                                 PosterBox(
                                                     posterUrl = "https://image.tmdb.org/t/p/w342${credit.poster_path}",
                                                     apiPath = credit.poster_path,
@@ -212,12 +257,42 @@ fun PersonScreen(id: Long, navController: NavController) {
                                                     color = MaterialTheme.colorScheme.onSurface,
                                                     maxLines = 1
                                                 )
-                                                Text(
-                                                    text = if (year.isNotBlank()) "$year • $typeLabel" else typeLabel,
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    maxLines = 1
-                                                )
+                                                Gap(3.dp)
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                                ) {
+                                                    Text(
+                                                        text = if (year.isNotBlank()) "$year • $typeLabel" else typeLabel,
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        maxLines = 1
+                                                    )
+                                                    if (ratingText != null) {
+                                                        Surface(
+                                                            shape = RoundedCornerShape(ShapeRadius.Full),
+                                                            color = MaterialTheme.colorScheme.tertiaryContainer
+                                                        ) {
+                                                            Row(
+                                                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                                                                verticalAlignment = Alignment.CenterVertically
+                                                            ) {
+                                                                Symbol(
+                                                                    icon = R.drawable.star_24px,
+                                                                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                                                    size = 11.dp
+                                                                )
+                                                                Gap(horizontal = 3.dp)
+                                                                Text(
+                                                                    text = ratingText,
+                                                                    style = MaterialTheme.typography.labelSmall,
+                                                                    fontWeight = FontWeight.Bold,
+                                                                    color = MaterialTheme.colorScheme.onTertiaryContainer
+                                                                )
+                                                            }
+                                                        }
+                                                    }
+                                                }
                                             }
                                         }
                                         if (pair.size == 1) Spacer(Modifier.weight(1f))

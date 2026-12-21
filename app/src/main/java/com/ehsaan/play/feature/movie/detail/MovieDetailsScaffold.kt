@@ -68,7 +68,8 @@ fun MovieDetailsScaffold(
                     delete = { viewModel.showConfirmationDialog() },
                     togglePin = { watchlistViewModel.setPinned(id, !isMoviePinned) }
                 ),
-                isMoviePinned
+                isPinned = isMoviePinned,
+                mediaId = id
             )
         },
 

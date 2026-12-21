@@ -73,10 +73,24 @@ private val ehsaanplayChangelog = listOf(
             ),
             ChangelogItem(
                 title = "Real Custom List Persistence",
-                description = "Wired Add-to-List popup to persist selected titles directly into Room custom lists.",
+                description = "Wired mediaId into Movie & TV detail toolbars so added titles save and appear immediately in custom lists.",
                 icon = R.drawable.lists_24px,
                 badgeShape = CutCornerShape(10.dp),
                 colorPair = { it.secondaryContainer to it.onSecondaryContainer }
+            ),
+            ChangelogItem(
+                title = "Refined Full-Screen Updater",
+                description = "Removed release notes text, added top-right close button, blocked back-dismiss, and added Up-to-date Material sticker state.",
+                icon = R.drawable.download_24px,
+                badgeShape = RoundedCornerShape(12.dp),
+                colorPair = { it.tertiaryContainer to it.onTertiaryContainer }
+            ),
+            ChangelogItem(
+                title = "Ehsaanplay Theme Identity & Ratings",
+                description = "Renamed app themes to Theme.Ehsaanplay, moved rating badges below See their work cards, and added add-to-watchlist prompt.",
+                icon = R.drawable.star_24px,
+                badgeShape = RoundedCornerShape(topStart = 18.dp, bottomEnd = 18.dp, topEnd = 6.dp, bottomStart = 6.dp),
+                colorPair = { it.primaryContainer to it.onPrimaryContainer }
             )
         )
     ),

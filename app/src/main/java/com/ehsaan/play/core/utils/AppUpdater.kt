@@ -23,6 +23,8 @@ object AppUpdater {
     private const val RELEASES_API =
         "https://api.github.com/repos/ehsaanullah0/ehsaanplay-native/releases/latest"
 
+    val showUpdateScreen = androidx.compose.runtime.mutableStateOf(false)
+
     suspend fun checkForUpdate(): ReleaseUpdateInfo? = withContext(Dispatchers.IO) {
         runCatching {
             val conn = (URL(RELEASES_API).openConnection() as HttpURLConnection).apply {

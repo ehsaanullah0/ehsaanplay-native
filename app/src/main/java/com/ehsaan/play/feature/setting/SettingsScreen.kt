@@ -342,23 +342,7 @@ fun SettingsScreen(navController: NavController) {
 
                 Button(
                     onClick = {
-                        if (!isCheckingUpdate) {
-                            scope.launch {
-                                isCheckingUpdate = true
-                                val update = AppUpdater.checkForUpdate()
-                                isCheckingUpdate = false
-                                if (update == null) {
-                                    SnackbarManager.show("You are on the latest version (${BuildConfig.VERSION_NAME})")
-                                } else {
-                                    SnackbarManager.show("Downloading ${update.versionTag}...")
-                                    AppUpdater.downloadAndInstall(
-                                        context = context,
-                                        downloadUrl = update.apkDownloadUrl,
-                                        onError = { msg -> SnackbarManager.show(msg) }
-                                    )
-                                }
-                            }
-                        }
+                        AppUpdater.showUpdateScreen.value = true
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -369,7 +353,7 @@ fun SettingsScreen(navController: NavController) {
                         modifier = Modifier.rotate(if (isCheckingUpdate) spinAngle else 0f)
                     )
                     Spacer(Modifier.width(8.dp))
-                    Text(if (isCheckingUpdate) "Checking..." else "Check for updates (v${BuildConfig.VERSION_NAME})")
+                    Text("Check for updates (v${BuildConfig.VERSION_NAME})")
                 }
 
                 OutlinedButton(

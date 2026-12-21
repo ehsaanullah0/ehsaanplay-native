@@ -19,12 +19,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -34,7 +32,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -79,20 +76,20 @@ fun WatchMasterApp() {
     val scope = rememberCoroutineScope()
 
     var pendingUpdate by remember { mutableStateOf<ReleaseUpdateInfo?>(null) }
+    var isCheckingUpdate by remember { mutableStateOf(false) }
     var isDownloadingUpdate by remember { mutableStateOf(false) }
     var downloadProgress by remember { mutableFloatStateOf(0f) }
+    val showUpdateScreen by AppUpdater.showUpdateScreen
 
     LaunchedEffect(Unit) {
         SnackbarManager.events.collectLatest { event ->
             snackbarHostState.currentSnackbarData?.dismiss()
-
             val result = snackbarHostState.showSnackbar(
                 message = event.message,
                 actionLabel = event.actionLabel,
                 withDismissAction = event.actionLabel == null,
                 duration = SnackbarDuration.Short
             )
-
             if (result == SnackbarResult.ActionPerformed) {
                 event.onAction?.invoke()
             }
@@ -105,9 +102,23 @@ fun WatchMasterApp() {
     ) {
         val prefs = LocalAppPrefs.current
 
+        // Auto-check on launch
         LaunchedEffect(prefs.autoUpdateEnabled) {
             if (prefs.autoUpdateEnabled && pendingUpdate == null) {
+                val found = AppUpdater.checkForUpdate()
+                if (found != null) {
+                    pendingUpdate = found
+                    AppUpdater.showUpdateScreen.value = true
+                }
+            }
+        }
+
+        // Manual check when user taps "Check for updates" in Settings
+        LaunchedEffect(showUpdateScreen) {
+            if (showUpdateScreen && pendingUpdate == null && !isCheckingUpdate) {
+                isCheckingUpdate = true
                 pendingUpdate = AppUpdater.checkForUpdate()
+                isCheckingUpdate = false
             }
         }
 
@@ -131,10 +142,14 @@ fun WatchMasterApp() {
                 motionScheme = motionScheme,
             )
 
-            pendingUpdate?.let { update ->
+            if (showUpdateScreen) {
                 Dialog(
-                    onDismissRequest = { if (!isDownloadingUpdate) pendingUpdate = null },
-                    properties = DialogProperties(usePlatformDefaultWidth = false)
+                    onDismissRequest = {},
+                    properties = DialogProperties(
+                        usePlatformDefaultWidth = false,
+                        dismissOnBackPress = false,
+                        dismissOnClickOutside = false
+                    )
                 ) {
                     val infiniteTransition = rememberInfiniteTransition(label = "update_wave")
                     val waveRotation by infiniteTransition.animateFloat(
@@ -151,141 +166,162 @@ fun WatchMasterApp() {
                         modifier = Modifier.fillMaxSize(),
                         color = MaterialTheme.colorScheme.surfaceContainer
                     ) {
-                        Column(
+                        Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(horizontal = 24.dp, vertical = 40.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.SpaceBetween
+                                .padding(horizontal = 24.dp, vertical = 32.dp)
                         ) {
-                            Column(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .verticalScroll(rememberScrollState()),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Spacer(Modifier.height(24.dp))
-                                Box(
-                                    modifier = Modifier.size(140.dp),
-                                    contentAlignment = Alignment.Center
+                            // Top-right close (X) button — only way to dismiss
+                            if (!isDownloadingUpdate) {
+                                FilledTonalIconButton(
+                                    onClick = { AppUpdater.showUpdateScreen.value = false },
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .size(44.dp)
                                 ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(140.dp)
-                                            .rotate(waveRotation)
-                                            .clip(MaterialShapes.Cookie9Sided.toShape())
-                                            .background(MaterialTheme.colorScheme.primaryContainer)
-                                    )
                                     Symbol(
-                                        icon = R.drawable.download_24px,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        size = 56.dp
-                                    )
-                                }
-
-                                Spacer(Modifier.height(28.dp))
-                                Text(
-                                    text = "Update available",
-                                    style = MaterialTheme.typography.headlineLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Spacer(Modifier.height(6.dp))
-                                Text(
-                                    text = "${update.versionTag} is ready for Ehsaanplay",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                                Spacer(Modifier.height(20.dp))
-                                Surface(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(22.dp),
-                                    color = MaterialTheme.colorScheme.surfaceContainerHigh
-                                ) {
-                                    Text(
-                                        text = update.releaseNotes.ifBlank {
-                                            "A new version of Ehsaanplay is ready to download and install."
-                                        },
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.padding(18.dp)
-                                    )
-                                }
-
-                                if (isDownloadingUpdate) {
-                                    Spacer(Modifier.height(28.dp))
-                                    LinearWavyProgressIndicator(
-                                        progress = { downloadProgress },
-                                        modifier = Modifier.fillMaxWidth()
-                                    )
-                                    Spacer(Modifier.height(8.dp))
-                                    Text(
-                                        text = "Downloading... ${(downloadProgress * 100).toInt()}%",
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        textAlign = TextAlign.Center
+                                        icon = R.drawable.close_24px,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        size = 22.dp
                                     )
                                 }
                             }
 
                             Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(top = 56.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Button(
-                                    enabled = !isDownloadingUpdate,
-                                    onClick = {
-                                        isDownloadingUpdate = true
-                                        downloadProgress = 0f
-                                        scope.launch {
-                                            AppUpdater.downloadAndInstall(
-                                                context = context,
-                                                downloadUrl = update.apkDownloadUrl,
-                                                onProgress = { progress ->
-                                                    downloadProgress = progress
-                                                },
-                                                onError = { msg ->
-                                                    isDownloadingUpdate = false
-                                                    SnackbarManager.show(msg)
-                                                }
-                                            )
-                                            isDownloadingUpdate = false
-                                            pendingUpdate = null
-                                        }
-                                    },
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(52.dp)
-                                ) {
-                                    Text(if (isDownloadingUpdate) "Downloading..." else "Download & Install")
-                                }
-
-                                Button(
-                                    enabled = !isDownloadingUpdate,
-                                    onClick = {
-                                        val intent = Intent(
-                                            Intent.ACTION_VIEW,
-                                            Uri.parse(update.releasePageUrl)
-                                        )
-                                        context.startActivity(intent)
-                                    },
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = MaterialTheme.colorScheme.error,
-                                        contentColor = MaterialTheme.colorScheme.onError
-                                    ),
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(52.dp)
-                                ) {
-                                    Text("Go to release")
-                                }
-
-                                TextButton(
-                                    enabled = !isDownloadingUpdate,
-                                    onClick = { pendingUpdate = null },
+                                val update = pendingUpdate
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    Text("Later")
+                                    Spacer(Modifier.height(36.dp))
+                                    Box(
+                                        modifier = Modifier.size(148.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(148.dp)
+                                                .rotate(waveRotation)
+                                                .clip(MaterialShapes.Cookie9Sided.toShape())
+                                                .background(
+                                                    if (update != null) MaterialTheme.colorScheme.primaryContainer
+                                                    else MaterialTheme.colorScheme.tertiaryContainer
+                                                )
+                                        )
+                                        Symbol(
+                                            icon = if (isCheckingUpdate) R.drawable.refresh_24px
+                                            else if (update != null) R.drawable.download_24px
+                                            else R.drawable.check_24px,
+                                            color = if (update != null) MaterialTheme.colorScheme.onPrimaryContainer
+                                            else MaterialTheme.colorScheme.onTertiaryContainer,
+                                            size = 56.dp
+                                        )
+                                    }
+
+                                    Spacer(Modifier.height(32.dp))
+                                    Text(
+                                        text = when {
+                                            isCheckingUpdate -> "Checking for updates..."
+                                            update != null -> "Update available"
+                                            else -> "You're up to date!"
+                                        },
+                                        style = MaterialTheme.typography.headlineLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        textAlign = TextAlign.Center
+                                    )
+                                    Spacer(Modifier.height(8.dp))
+                                    Text(
+                                        text = when {
+                                            isCheckingUpdate -> "Contacting GitHub Releases..."
+                                            update != null -> "${update.versionTag} is ready to install"
+                                            else -> "Ehsaanplay v${BuildConfig.VERSION_NAME} is the latest version."
+                                        },
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = if (update != null) MaterialTheme.colorScheme.primary
+                                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        textAlign = TextAlign.Center
+                                    )
+
+                                    if (isDownloadingUpdate) {
+                                        Spacer(Modifier.height(36.dp))
+                                        LinearWavyProgressIndicator(
+                                            progress = { downloadProgress },
+                                            modifier = Modifier.fillMaxWidth()
+                                        )
+                                        Spacer(Modifier.height(10.dp))
+                                        Text(
+                                            text = "Downloading... ${(downloadProgress * 100).toInt()}%",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+
+                                if (update != null && !isCheckingUpdate) {
+                                    Column(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        Button(
+                                            enabled = !isDownloadingUpdate,
+                                            onClick = {
+                                                isDownloadingUpdate = true
+                                                downloadProgress = 0f
+                                                scope.launch {
+                                                    AppUpdater.downloadAndInstall(
+                                                        context = context,
+                                                        downloadUrl = update.apkDownloadUrl,
+                                                        onProgress = { progress -> downloadProgress = progress },
+                                                        onError = { msg ->
+                                                            isDownloadingUpdate = false
+                                                            SnackbarManager.show(msg)
+                                                        }
+                                                    )
+                                                    isDownloadingUpdate = false
+                                                    AppUpdater.showUpdateScreen.value = false
+                                                }
+                                            },
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(52.dp)
+                                        ) {
+                                            Text(if (isDownloadingUpdate) "Downloading..." else "Download & Install")
+                                        }
+
+                                        Button(
+                                            enabled = !isDownloadingUpdate,
+                                            onClick = {
+                                                context.startActivity(
+                                                    Intent(Intent.ACTION_VIEW, Uri.parse(update.releasePageUrl))
+                                                )
+                                            },
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = MaterialTheme.colorScheme.error,
+                                                contentColor = MaterialTheme.colorScheme.onError
+                                            ),
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(52.dp)
+                                        ) {
+                                            Text("Go to release")
+                                        }
+                                    }
+                                } else if (!isCheckingUpdate) {
+                                    Button(
+                                        onClick = { AppUpdater.showUpdateScreen.value = false },
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(52.dp)
+                                    ) {
+                                        Text("Close")
+                                    }
                                 }
                             }
                         }
