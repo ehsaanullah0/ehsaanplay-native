@@ -8,23 +8,22 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.room.withTransaction
-import com.google.gson.Gson
 import com.ehsaan.play.core.ui.snackbar.SnackbarManager
 import com.ehsaan.play.data.local.WatchMasterDatabase
 import com.ehsaan.play.data.local.entity.CustomListEntity
 import com.ehsaan.play.data.local.entity.SeasonEntity
 import com.ehsaan.play.data.local.entity.WatchlistItemEntity
+import com.google.gson.Gson
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.Date
 
-private data class ExportData(
-    val version: Int,
-    val watchlist: List<WatchlistItemEntity>,
-    val tvSeasons: List<SeasonEntity>,
-    val movieLists: List<CustomListEntity>
+data class ExportData(
+    val version: Int = 4,
+    val watchlist: List<WatchlistItemEntity>? = emptyList(),
+    val tvSeasons: List<SeasonEntity>? = emptyList(),
+    val movieLists: List<CustomListEntity>? = emptyList()
 )
 
 @Composable
@@ -34,7 +33,6 @@ fun exportLauncher(
     exportMovieList: Boolean = false
 ): (Intent) -> Unit {
     val scope = rememberCoroutineScope()
-
 
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
@@ -55,7 +53,6 @@ fun exportLauncher(
 @Composable
 fun importLauncher(context: Context): (Intent) -> Unit {
     val scope = rememberCoroutineScope()
-
 
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
@@ -79,105 +76,95 @@ private suspend fun export(
     exportWatchlist: Boolean = false,
     exportMovieList: Boolean = false
 ) {
+    runCatching {
+        withContext(Dispatchers.IO) {
+            val db = WatchMasterDatabase.getInstance(context)
+            val watchlistData = if (exportWatchlist) db.watchlistDao().getAll().first() else emptyList()
+            val tvSeasons = if (exportWatchlist) db.seasonDao().getAllSeasons().first() else emptyList()
+            val movieLists = if (exportMovieList) db.movieListsDao().getAllCustomLists().first() else emptyList()
 
-    val db = WatchMasterDatabase.getInstance(context)
-    val watchlistData = if (exportWatchlist) {
-        db.watchlistDao().getAll().first()
-    } else emptyList()
-    val tvSeasons = if (exportWatchlist) {
-        db.seasonDao().getAllSeasons().first()
-    } else emptyList()
-    val movieLists = if (exportMovieList) {
-        db.movieListsDao().getAllCustomLists().first()
-    } else emptyList()
-
-    val json = Gson().toJson(ExportData(4, watchlistData, tvSeasons, movieLists))
-
-    val file = context.contentResolver.openOutputStream(uri)
-
-    withContext(Dispatchers.IO) {
-        file?.write(json.toByteArray())
-        file?.close()
+            val json = Gson().toJson(ExportData(4, watchlistData, tvSeasons, movieLists))
+            context.contentResolver.openOutputStream(uri)?.use { out ->
+                out.write(json.toByteArray(Charsets.UTF_8))
+            } ?: throw IllegalStateException("Could not open output file")
+        }
+    }.onSuccess {
+        SnackbarManager.show("Exported successfully")
+    }.onFailure { err ->
+        SnackbarManager.show("Export failed: ${err.message ?: "Unknown error"}")
     }
-
-    SnackbarManager.show("Exported successfully")
-
 }
 
 private suspend fun import(context: Context, uri: Uri) {
+    runCatching {
+        val data = withContext(Dispatchers.IO) {
+            val json = context.contentResolver.openInputStream(uri)
+                ?.bufferedReader(Charsets.UTF_8)
+                ?.use { it.readText() }
+                ?: throw IllegalStateException("Could not read selected file")
 
-    val db = WatchMasterDatabase.getInstance(context)
+            Gson().fromJson(json, ExportData::class.java)
+                ?: throw IllegalStateException("Invalid backup JSON format")
+        }
 
-    val input = context.contentResolver.openInputStream(uri)
-    val json = input?.bufferedReader().use { it?.readText() }
+        val watchlist = data.watchlist.orEmpty()
+        val tvSeasons = data.tvSeasons.orEmpty()
+        val movieLists = data.movieLists.orEmpty()
 
-    val data = Gson().fromJson(json, ExportData::class.java)
+        if (watchlist.isEmpty() && movieLists.isEmpty()) {
+            SnackbarManager.show("No data to import")
+            return
+        }
 
+        val unsupportedVersions = listOf(0, 1, 2, 3)
+        if (data.version in unsupportedVersions) {
+            SnackbarManager.show("Unsupported backup version (${data.version})")
+            return
+        }
 
-    if (data.watchlist.isEmpty() && data.movieLists.isEmpty()) {
-        SnackbarManager.show("No data to import")
-        return
+        withContext(Dispatchers.IO) {
+            val db = WatchMasterDatabase.getInstance(context)
+            db.withTransaction {
+                if (watchlist.isNotEmpty()) {
+                    db.watchlistDao().clearAll()
+                    db.seasonDao().clearAll()
+                    db.watchlistDao().insertAll(watchlist)
+                    if (tvSeasons.isNotEmpty()) {
+                        db.seasonDao().insertSeasons(tvSeasons)
+                    }
+                }
+                if (movieLists.isNotEmpty()) {
+                    db.movieListsDao().clearAll()
+                    db.movieListsDao().insertAll(movieLists)
+                }
+            }
+        }
+    }.onSuccess {
+        SnackbarManager.show("Imported successfully")
+    }.onFailure { err ->
+        SnackbarManager.show("Import failed: ${err.message ?: "Invalid file"}")
     }
-
-    val unsupportedVersions = listOf(0, 1, 2, 3)
-
-    if (unsupportedVersions.contains(data.version)) {
-        SnackbarManager.show("Unsupported version")
-        return
-    }
-
-    db.withTransaction {
-        if (data.watchlist.isNotEmpty()) {
-            db.watchlistDao().clearAll()
-            db.seasonDao().clearAll()
-        }
-
-        if (data.movieLists.isNotEmpty()) {
-            db.movieListsDao().clearAll()
-        }
-
-        if (data.watchlist.isNotEmpty()) {
-            db.watchlistDao().insertAll(data.watchlist)
-            db.seasonDao().insertSeasons(data.tvSeasons)
-        }
-
-
-        if (data.movieLists.isNotEmpty()) {
-            db.movieListsDao().insertAll(data.movieLists)
-        }
-    }
-
-    SnackbarManager.show("Imported successfully")
 }
-
 
 fun createNewDocumentIntent(): Intent {
     val randomId = (100000..999999).random()
-    val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+    return Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
         addCategory(Intent.CATEGORY_OPENABLE)
         type = "application/json"
-        putExtra(Intent.EXTRA_TITLE, "watchmaster_backup-${randomId}-v4.json")
+        putExtra(Intent.EXTRA_TITLE, "ehsaanplay-native_backup-${randomId}-v4.json")
+        flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or
+                Intent.FLAG_GRANT_WRITE_URI_PERMISSION
     }
-
-    intent.flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or
-            Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or
-            Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-
-    return intent
 }
 
-
 fun createOpenDocumentIntent(): Intent {
-
-    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+    return Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
         addCategory(Intent.CATEGORY_OPENABLE)
-        type = "application/json"
+        type = "*/*"
+        putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/json", "text/plain"))
+        flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or
+                Intent.FLAG_GRANT_WRITE_URI_PERMISSION
     }
-
-    intent.flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or
-            Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or
-            Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-
-
-    return intent
 }

@@ -15,7 +15,8 @@ import java.net.URL
 data class ReleaseUpdateInfo(
     val versionTag: String,
     val apkDownloadUrl: String,
-    val releaseNotes: String
+    val releaseNotes: String,
+    val releasePageUrl: String = "https://github.com/ehsaanullah0/ehsaanplay-native/releases/latest"
 )
 
 object AppUpdater {
@@ -55,13 +56,23 @@ object AppUpdater {
                 }
             }
             if (apkUrl.isNullOrBlank()) return@runCatching null
-            ReleaseUpdateInfo(versionTag = tag, apkDownloadUrl = apkUrl, releaseNotes = notes)
+            val htmlUrl = json.optString(
+                "html_url",
+                "https://github.com/ehsaanullah0/ehsaanplay-native/releases/latest"
+            )
+            ReleaseUpdateInfo(
+                versionTag = tag,
+                apkDownloadUrl = apkUrl,
+                releaseNotes = notes,
+                releasePageUrl = htmlUrl
+            )
         }.getOrNull()
     }
 
     suspend fun downloadAndInstall(
         context: Context,
         downloadUrl: String,
+        onProgress: (Float) -> Unit = {},
         onError: (String) -> Unit
     ) = withContext(Dispatchers.IO) {
         runCatching {
@@ -78,9 +89,20 @@ object AppUpdater {
                 conn.disconnect()
                 throw IllegalStateException("Download failed (HTTP ${conn.responseCode})")
             }
+            val totalBytes = conn.contentLengthLong.coerceAtLeast(1L)
+            var downloaded = 0L
             conn.inputStream.use { input ->
                 FileOutputStream(apkFile).use { output ->
-                    input.copyTo(output)
+                    val buffer = ByteArray(8192)
+                    var read: Int
+                    while (input.read(buffer).also { read = it } != -1) {
+                        output.write(buffer, 0, read)
+                        downloaded += read
+                        val progress = (downloaded.toFloat() / totalBytes.toFloat()).coerceIn(0f, 1f)
+                        withContext(Dispatchers.Main) {
+                            onProgress(progress)
+                        }
+                    }
                 }
             }
             conn.disconnect()

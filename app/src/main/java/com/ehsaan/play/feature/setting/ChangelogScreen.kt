@@ -62,6 +62,39 @@ private data class ChangelogVersion(
 
 private val ehsaanplayChangelog = listOf(
     ChangelogVersion(
+        version = "v1.1.5",
+        items = listOf(
+            ChangelogItem(
+                title = "Full-Screen Update Window",
+                description = "Redesigned updater with rotating wavy icon, live wavy progress bar, Download & Install, and red Go to release button.",
+                icon = R.drawable.download_24px,
+                badgeShape = CircleShape,
+                colorPair = { it.primaryContainer to it.onPrimaryContainer }
+            ),
+            ChangelogItem(
+                title = "Online / Offline Artwork Mode",
+                description = "Added Coil disk-cache toggle under Tweaks so TMDB images can stream online to save storage while keeping all app data local.",
+                icon = R.drawable.photo_24px,
+                badgeShape = CutCornerShape(10.dp),
+                colorPair = { it.tertiaryContainer to it.onTertiaryContainer }
+            ),
+            ChangelogItem(
+                title = "Import, Delete All & Lists Fixes",
+                description = "Fixed backup import crash & R8 rules, fixed Delete All Data, branded backup filenames, made Interrupted list interactive, and added side Add-to-List popup.",
+                icon = R.drawable.lists_24px,
+                badgeShape = RoundedCornerShape(topStart = 18.dp, bottomEnd = 18.dp, topEnd = 6.dp, bottomStart = 6.dp),
+                colorPair = { it.secondaryContainer to it.onSecondaryContainer }
+            ),
+            ChangelogItem(
+                title = "UI Polish & Navigation Fixes",
+                description = "Fixed Recently Added TV click navigation, kept Home top bar always visible, matched bottom nav to tonal spot colors, animated actor wavy circle, and added See their work.",
+                icon = R.drawable.star_24px,
+                badgeShape = RoundedCornerShape(12.dp),
+                colorPair = { it.primaryContainer to it.onPrimaryContainer }
+            )
+        )
+    ),
+    ChangelogVersion(
         version = "v1.1.4",
         items = listOf(
             ChangelogItem(

@@ -10,6 +10,7 @@
 -keep class com.ehsaan.play.data.** { *; }
 -keep class com.ehsaan.play.feature.person.PersonEntity { *; }
 -keep class com.ehsaan.play.feature.search.SearchItem { *; }
+-keep class com.ehsaan.play.feature.setting.ExportData { *; }
 
 # Gson
 -keep class com.google.gson.** { *; }

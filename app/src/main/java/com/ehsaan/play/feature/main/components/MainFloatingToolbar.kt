@@ -88,7 +88,10 @@ fun MainFloatingToolbar(
             HorizontalFloatingToolbar(
                 expandedShadowElevation = 2.dp,
                 scrollBehavior = null,
-                colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
+                colors = FloatingToolbarDefaults.standardFloatingToolbarColors(
+                    toolbarContainerColor = colorScheme.secondaryContainer,
+                    toolbarContentColor = colorScheme.onSecondaryContainer
+                ),
                 expanded = true,
                 content = {
                     Row(

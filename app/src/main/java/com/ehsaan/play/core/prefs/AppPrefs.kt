@@ -16,6 +16,7 @@ object AppPrefs {
     private val _autoUpdateEnabled = mutableStateOf(true)
     private val _useGridView = mutableStateOf(false)
     private val _useListGridView = mutableStateOf(false)
+    private val _onlineArtworkOnly = mutableStateOf(false)
     private val _defaultTab = mutableStateOf("Home")
     private val _customTmdbApiKey = mutableStateOf("")
     private val _omdbApiKey = mutableStateOf("")
@@ -26,6 +27,7 @@ object AppPrefs {
     fun customTmdbApiKeyValue(): String = _customTmdbApiKey.value.trim()
     fun omdbApiKeyValue(): String = _omdbApiKey.value.trim()
     fun reduceAnimationsValue(): Boolean = _reduceAnimations.value
+    fun onlineArtworkOnlyValue(): Boolean = _onlineArtworkOnly.value
 
     fun initPrefs(context: Context) {
         PreferencesHelper.init(context)
@@ -40,6 +42,7 @@ object AppPrefs {
         _autoUpdateEnabled.value = PreferencesHelper.getBool("autoUpdateEnabled") ?: true
         _useGridView.value = PreferencesHelper.getBool("useGridView") ?: false
         _useListGridView.value = PreferencesHelper.getBool("useListGridView") ?: false
+        _onlineArtworkOnly.value = PreferencesHelper.getBool("onlineArtworkOnly") ?: false
         _themeVariant.value =
             PreferencesHelper.getString("theme_variant")
                 ?.let {
@@ -105,6 +108,12 @@ object AppPrefs {
         setUseListGridView = {
             _useListGridView.value = it
             PreferencesHelper.setBool("useListGridView", it)
+        },
+
+        onlineArtworkOnly = _onlineArtworkOnly.value,
+        setOnlineArtworkOnly = {
+            _onlineArtworkOnly.value = it
+            PreferencesHelper.setBool("onlineArtworkOnly", it)
         },
 
         themeVariant = _themeVariant.value,

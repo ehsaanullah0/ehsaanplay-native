@@ -34,7 +34,8 @@ data class HomeUiState(
     val favoritesCount: Int = 0,
     val continueWatching: List<ContinueWatchingItem> = emptyList(),
     val favorites: List<WatchlistItemEntity> = emptyList(),
-    val recentlyAdded: List<WatchlistItemEntity> = emptyList()
+    val recentlyAdded: List<WatchlistItemEntity> = emptyList(),
+    val firstSeasonByShow: Map<Long, Pair<Int, Long>> = emptyMap()
 )
 
 @HiltViewModel
@@ -65,6 +66,12 @@ class HomeScreenViewModel @Inject constructor(
                 )
             }
 
+        val firstSeasonMap = seasonsByShow.mapNotNull { (showId, showSeasons) ->
+            val s = showSeasons.firstOrNull { it.status == WatchStatus.WATCHING }
+                ?: showSeasons.firstOrNull()
+            s?.let { showId to (it.seasonNumber to it.seasonId) }
+        }.toMap()
+
         HomeUiState(
             savedCount = items.size,
             inProgressCount = items.count { it.status == WatchStatus.WATCHING },
@@ -72,7 +79,8 @@ class HomeScreenViewModel @Inject constructor(
             favoritesCount = items.count { it.isFavorite },
             continueWatching = watchingItems,
             favorites = items.filter { it.isFavorite }.sortedByDescending { it.addedDate },
-            recentlyAdded = items.sortedByDescending { it.addedDate }.take(10)
+            recentlyAdded = items.sortedByDescending { it.addedDate }.take(10),
+            firstSeasonByShow = firstSeasonMap
         )
     }.stateIn(
         scope = viewModelScope,

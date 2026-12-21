@@ -248,7 +248,12 @@ fun HomeScreen(
                             if (item.mediaType == "movie") {
                                 navController.navigate(NavRoutes.movieDetail(item.id))
                             } else {
-                                navController.navigate(NavRoutes.search())
+                                val seasonPair = uiState.firstSeasonByShow[item.id]
+                                if (seasonPair != null) {
+                                    navController.navigate(NavRoutes.tvDetail(item.id, seasonPair.first, seasonPair.second))
+                                } else {
+                                    navController.navigate(NavRoutes.movieDetail(item.id))
+                                }
                             }
                         }
                     )
@@ -287,7 +292,12 @@ fun HomeScreen(
                                     if (item.mediaType == "movie") {
                                         navController.navigate(NavRoutes.movieDetail(item.id))
                                     } else {
-                                        navController.navigate(NavRoutes.search())
+                                        val seasonPair = uiState.firstSeasonByShow[item.id]
+                                        if (seasonPair != null) {
+                                            navController.navigate(NavRoutes.tvDetail(item.id, seasonPair.first, seasonPair.second))
+                                        } else {
+                                            navController.navigate(NavRoutes.movieDetail(item.id))
+                                        }
                                     }
                                 },
                                 onLongClick = {}

@@ -28,6 +28,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -73,6 +74,10 @@ fun MediaActionsFloatingToolbar(
 
     val systemInsets = WindowInsets.systemBars.asPaddingValues()
     val context = androidx.compose.ui.platform.LocalContext.current
+    val listsViewModel: com.ehsaan.play.feature.lists.ListsViewModel =
+        androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel()
+    val customListsState by listsViewModel.customLists.collectAsState()
+    var showListPopup by remember { mutableStateOf(false) }
     val menuItemContentColor = MaterialTheme.colorScheme.onTertiaryContainer
     val menuItemContentTextStyle = MaterialTheme.typography.labelLarge
     var uiState by remember { mutableStateOf(UiState()) }
@@ -94,7 +99,7 @@ fun MediaActionsFloatingToolbar(
             "List",
             R.drawable.lists_24px,
             {
-                SnackbarManager.show("Use Lists from the top bar to organize titles")
+                showListPopup = true
             }),
         MenuItemOptionList(
             "Share",
@@ -161,6 +166,49 @@ fun MediaActionsFloatingToolbar(
                                 R.drawable.more_vert_24px,
                                 color = MaterialTheme.colorScheme.primaryContainer
                             )
+                        }
+
+                        DropdownMenu(
+                            expanded = showListPopup,
+                            onDismissRequest = { showListPopup = false },
+                            offset = androidx.compose.ui.unit.DpOffset(x = (-140).dp, y = 0.dp),
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            shape = RoundedCornerShape(ShapeRadius.Large)
+                        ) {
+                            if (customListsState.isEmpty()) {
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            "No custom lists yet",
+                                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                            style = menuItemContentTextStyle
+                                        )
+                                    },
+                                    onClick = { showListPopup = false }
+                                )
+                            } else {
+                                customListsState.forEach { listItem ->
+                                    DropdownMenuItem(
+                                        leadingIcon = {
+                                            Symbol(
+                                                R.drawable.folder_24px,
+                                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                                            )
+                                        },
+                                        text = {
+                                            Text(
+                                                listItem.name,
+                                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                style = menuItemContentTextStyle
+                                            )
+                                        },
+                                        onClick = {
+                                            showListPopup = false
+                                            SnackbarManager.show("Selected list: ${listItem.name}")
+                                        }
+                                    )
+                                }
+                            }
                         }
 
                         DropdownMenu(

@@ -220,6 +220,11 @@ fun SettingsScreen(navController: NavController) {
                     "Show Lists section in a 2-column card grid",
                     prefs.useListGridView
                 ) { prefs.setUseListGridView(it) }
+                SettingsSwitchRow(
+                    "Online artwork only",
+                    "Stream posters & backdrops directly from TMDB to save storage (off = cache offline)",
+                    prefs.onlineArtworkOnly
+                ) { prefs.setOnlineArtworkOnly(it) }
             }
 
             // API & Connections
@@ -444,8 +449,15 @@ fun SettingsScreen(navController: NavController) {
         title = "Delete all data",
         onConfirm = {
             isDeleteAllDialogOpen = false
-            context.deleteDatabase("watchmaster_database")
-            SnackbarManager.show("All app data cleared. Restart the app to finish.")
+            scope.launch {
+                withContext(Dispatchers.IO) {
+                    val db = com.ehsaan.play.data.local.WatchMasterDatabase.getInstance(context)
+                    db.watchlistDao().clearAll()
+                    db.seasonDao().clearAll()
+                    db.movieListsDao().clearAll()
+                }
+                SnackbarManager.show("All app data deleted successfully")
+            }
         },
         message = "This will permanently delete your watchlist, lists, and cached items. Are you sure?"
     )

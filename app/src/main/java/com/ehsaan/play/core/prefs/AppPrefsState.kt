@@ -30,6 +30,9 @@ data class AppPrefsState(
     val useListGridView: Boolean,
     val setUseListGridView: (Boolean) -> Unit,
 
+    val onlineArtworkOnly: Boolean,
+    val setOnlineArtworkOnly: (Boolean) -> Unit,
+
     val themeVariant: ThemeVariantType,
     val setThemeVariant: (ThemeVariantType) -> Unit,
 

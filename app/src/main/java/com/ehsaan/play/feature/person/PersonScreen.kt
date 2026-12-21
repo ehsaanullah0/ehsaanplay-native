@@ -1,5 +1,12 @@
 package com.ehsaan.play.feature.person
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +21,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.FloatingToolbarDefaults.ScreenOffset
 import androidx.compose.material3.MaterialShapes
@@ -90,14 +99,36 @@ fun PersonScreen(id: Long, navController: NavController) {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 item {
-                    PosterBox(
-                        posterUrl = "https://image.tmdb.org/t/p/original${data.profilePath}",
-                        apiPath = data.profilePath,
-                        width = 200.dp,
-                        height = 200.dp,
-                        shape = MaterialShapes.Cookie9Sided.toShape(),
-                        progressIndicatorSize = 56.dp
+                    val infiniteTransition = rememberInfiniteTransition(label = "wavy_spin")
+                    val rotation by infiniteTransition.animateFloat(
+                        initialValue = 0f,
+                        targetValue = 360f,
+                        animationSpec = infiniteRepeatable(
+                            animation = tween(18000, easing = LinearEasing),
+                            repeatMode = RepeatMode.Restart
+                        ),
+                        label = "wavy_rotation"
                     )
+                    Box(
+                        modifier = Modifier.size(216.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(216.dp)
+                                .rotate(rotation)
+                                .clip(MaterialShapes.Cookie9Sided.toShape())
+                                .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f))
+                        )
+                        PosterBox(
+                            posterUrl = "https://image.tmdb.org/t/p/original${data.profilePath}",
+                            apiPath = data.profilePath,
+                            width = 192.dp,
+                            height = 192.dp,
+                            shape = MaterialShapes.Cookie9Sided.toShape(),
+                            progressIndicatorSize = 56.dp
+                        )
+                    }
                     Text(
                         data.name,
                         style = MaterialTheme.typography.headlineLarge,
@@ -132,6 +163,20 @@ fun PersonScreen(id: Long, navController: NavController) {
                             text = data.biography,
                             color = MaterialTheme.colorScheme.onSurface,
                             style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+
+                    Gap(16.dp)
+
+                    MediaSectionCard(
+                        title = "See their work",
+                        titleIcon = R.drawable.movie_24px
+                    ) {
+                        Text(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            text = "Tap the search button to explore movies and TV shows featuring ${data.name}.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyMedium
                         )
                     }
                 }
