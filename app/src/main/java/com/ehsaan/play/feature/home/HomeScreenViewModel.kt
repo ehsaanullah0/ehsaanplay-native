@@ -52,11 +52,13 @@ class HomeScreenViewModel @Inject constructor(
     ) { items, seasons ->
         val seasonsByShow = seasons.groupBy { it.showId }
         val watchingItems = items
-            .filter { it.status == WatchStatus.WATCHING }
-            .map { item ->
+            .mapNotNull { item ->
                 val showSeasons = seasonsByShow[item.id].orEmpty()
-                val activeSeason = showSeasons.firstOrNull { it.status == WatchStatus.WATCHING }
-                    ?: showSeasons.firstOrNull()
+                val watchingSeason = showSeasons.firstOrNull { it.status == WatchStatus.WATCHING }
+                val isWatching = item.status == WatchStatus.WATCHING || watchingSeason != null
+                if (!isWatching) return@mapNotNull null
+
+                val activeSeason = watchingSeason ?: showSeasons.firstOrNull()
                 val watchedEps = showSeasons.sumOf { it.lastEpWatched ?: 0 }
                 val totalEps = showSeasons.sumOf { it.episodeCount }
                 ContinueWatchingItem(

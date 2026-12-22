@@ -80,7 +80,8 @@ fun MainScreen(
 
             when (selectedItem) {
                 0 -> HomeScreen(
-                    navController
+                    navController,
+                    scrollBehavior = scrollBehavior
                 )
 
                 1 -> MovieHomeScreen(

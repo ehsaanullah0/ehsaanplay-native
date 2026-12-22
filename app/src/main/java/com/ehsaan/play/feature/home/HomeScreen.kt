@@ -35,6 +35,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -49,9 +53,11 @@ import com.ehsaan.play.core.utils.PreferencesHelper
 import com.ehsaan.play.data.local.entity.WatchlistItemEntity
 import com.ehsaan.play.feature.shared.media.components.WatchlistGridCard
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun HomeScreen(
     navController: NavController,
+    scrollBehavior: androidx.compose.material3.FloatingToolbarScrollBehavior? = null,
     viewModel: HomeScreenViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -60,6 +66,10 @@ fun HomeScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .then(
+                if (scrollBehavior != null) Modifier.nestedScroll(scrollBehavior)
+                else Modifier
+            )
             .verticalScroll(scrollState)
             .padding(horizontal = 16.dp)
     ) {
@@ -83,14 +93,16 @@ fun HomeScreen(
         )
         Spacer(modifier = Modifier.height(16.dp))
 
+        val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+        val libraryCardBg = if (isDark) {
+            lerp(MaterialTheme.colorScheme.primaryContainer, Color.Black, 0.22f)
+        } else {
+            MaterialTheme.colorScheme.primaryContainer
+        }
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(28.dp),
-            color = androidx.compose.ui.graphics.lerp(
-                MaterialTheme.colorScheme.primaryContainer,
-                androidx.compose.ui.graphics.Color.Black,
-                0.24f
-            )
+            color = libraryCardBg
         ) {
             Column(
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 22.dp),
@@ -147,8 +159,8 @@ fun HomeScreen(
             ) {
                 items(columns) { pair ->
                     Column(
-                        modifier = Modifier.width(328.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        modifier = Modifier.width(280.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         pair.forEach { entry ->
                             ContinueWatchingCard(
@@ -339,28 +351,30 @@ private fun ContinueWatchingCard(
         "In progress"
     }
 
+    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val cwBg = if (isDark) {
+        lerp(MaterialTheme.colorScheme.tertiaryContainer, Color.Black, 0.20f)
+    } else {
+        MaterialTheme.colorScheme.tertiaryContainer
+    }
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(26.dp),
-        color = androidx.compose.ui.graphics.lerp(
-            MaterialTheme.colorScheme.tertiaryContainer,
-            androidx.compose.ui.graphics.Color.Black,
-            0.22f
-        )
+        shape = RoundedCornerShape(22.dp),
+        color = cwBg
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
+                .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .width(82.dp)
-                    .height(116.dp)
-                    .clip(RoundedCornerShape(16.dp))
+                    .width(64.dp)
+                    .height(92.dp)
+                    .clip(RoundedCornerShape(12.dp))
                     .background(MaterialTheme.colorScheme.surfaceContainerHighest)
             ) {
                 if (posterUrl != null) {
@@ -372,29 +386,29 @@ private fun ContinueWatchingCard(
                     )
                 }
             }
-            Spacer(modifier = Modifier.width(16.dp))
+            Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = item.title,
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onTertiaryContainer,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.78f)
                 )
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(10.dp))
                 LinearProgressIndicator(
                     progress = { progress },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(10.dp)
+                        .height(8.dp)
                         .clip(CircleShape),
                     color = MaterialTheme.colorScheme.onTertiaryContainer,
                     trackColor = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.2f)

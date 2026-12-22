@@ -49,6 +49,8 @@ fun EpisodesSection(
     var currentEp by remember { mutableStateOf<TvEpisodeEntity?>(null) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val watchedCount = episodes.count { it.isWatched }
+    val watchlistViewModel: com.ehsaan.play.feature.shared.WatchlistViewModel =
+        androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel()
 
     LaunchedEffect(season.status, episodes) {
         if (season.status == WatchStatus.FINISHED && episodes.all { !it.isWatched } && episodes.isNotEmpty()) {
@@ -173,6 +175,10 @@ fun EpisodesSection(
                                             item.episode_number
                                         )
                                     } else {
+                                        // Auto-start season as Watching if still pending/interrupted
+                                        if (season.status != WatchStatus.WATCHING && season.status != WatchStatus.FINISHED) {
+                                            watchlistViewModel.startSeason(season.seasonId)
+                                        }
                                         // Auto-mark this episode and all previous episodes
                                         if (item.episode_number >= episodes.size) {
                                             viewModel.markAllEpsWatched(season.seasonId, episodes.size)

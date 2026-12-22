@@ -37,6 +37,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -89,15 +91,14 @@ fun MainFloatingToolbar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
+            val isDark = colorScheme.surface.luminance() < 0.5f
+            val pillBg = if (isDark) lerp(colorScheme.primaryContainer, Color.Black, 0.18f) else colorScheme.primaryContainer
+            val searchBg = if (isDark) lerp(colorScheme.tertiaryContainer, Color.Black, 0.18f) else colorScheme.tertiaryContainer
             HorizontalFloatingToolbar(
                 expandedShadowElevation = 2.dp,
                 scrollBehavior = null,
                 colors = FloatingToolbarDefaults.standardFloatingToolbarColors(
-                    toolbarContainerColor = androidx.compose.ui.graphics.lerp(
-                        colorScheme.primaryContainer,
-                        Color.Black,
-                        0.22f
-                    ),
+                    toolbarContainerColor = pillBg,
                     toolbarContentColor = colorScheme.onPrimaryContainer
                 ),
                 expanded = true,
@@ -168,14 +169,10 @@ fun MainFloatingToolbar(
                 spacing = 8.dp
             ) {
                 FilledIconButton(
-                    modifier = Modifier.size(48.dp),
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+                    modifier = Modifier.size(56.dp),
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
                     colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = androidx.compose.ui.graphics.lerp(
-                            colorScheme.tertiaryContainer,
-                            Color.Black,
-                            0.22f
-                        ),
+                        containerColor = searchBg,
                         contentColor = colorScheme.onTertiaryContainer
                     ),
                     onClick = {
@@ -185,7 +182,7 @@ fun MainFloatingToolbar(
                     Symbol(
                         if (selectedItem == 0) R.drawable.search_24px else R.drawable.add_24px,
                         color = colorScheme.onTertiaryContainer,
-                        size = 20.dp
+                        size = 24.dp
                     )
                 }
             }

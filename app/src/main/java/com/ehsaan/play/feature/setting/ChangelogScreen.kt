@@ -80,10 +80,17 @@ private val ehsaanplayChangelog = listOf(
             ),
             ChangelogItem(
                 title = "Bottom Nav & Rounded-Square Search",
-                description = "Highlighted active tab in primary color and reshaped the search button into a rounded-square tertiaryContainer button.",
+                description = "Highlighted active tab in primary color, matched search button height to the pill (56dp), and connected Home scroll auto-hide.",
                 icon = R.drawable.search_24px,
                 badgeShape = RoundedCornerShape(12.dp),
                 colorPair = { it.secondaryContainer to it.onSecondaryContainer }
+            ),
+            ChangelogItem(
+                title = "Rounded Google Sans Flex & Theme Polish",
+                description = "Enabled full rounded Google Sans Flex (ROND 100) across all text & numbers, luminance-aware dark shades, TV Continue Watching fix, and auto-start Watching on episode check.",
+                icon = R.drawable.star_24px,
+                badgeShape = CircleShape,
+                colorPair = { it.primaryContainer to it.onPrimaryContainer }
             )
         )
     ),

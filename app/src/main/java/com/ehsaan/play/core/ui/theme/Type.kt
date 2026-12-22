@@ -18,7 +18,7 @@ val GoogleFlexRegular = FontFamily(
         resId = R.font.google_sans_flex,
         variationSettings = FontVariation.Settings(
             FontVariation.Setting("wght", 400f),
-            FontVariation.Setting("ROND", 50f)
+            FontVariation.Setting("ROND", 100f)
         )
     )
 )
@@ -29,7 +29,7 @@ val GoogleFlexMedium = FontFamily(
         resId = R.font.google_sans_flex,
         variationSettings = FontVariation.Settings(
             FontVariation.Setting("wght", 500f),
-            FontVariation.Setting("ROND", 50f)
+            FontVariation.Setting("ROND", 100f)
         )
     )
 )
