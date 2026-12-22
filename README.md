@@ -58,7 +58,7 @@ A native android android based on kotilen and jetpack compose built for movie an
 </table>
 
 ## THIS IS JUST STARTING. THE APP GETTING MATURE OVER TIME..
-### open [issue](https://github.com/ehsaanullah0/ehsaanplay-native/issues) if found bug or open discussion if want a feature request
+### open [issue](https://github.com/ehsaanullah0/ehsaanplay-native/issues) if found bug or go to [discussion](https://github.com/ehsaanullah0/ehsaanplay-native/discussions/2) if want a feature
 
   ---
   
