@@ -55,6 +55,8 @@ import com.ehsaan.play.core.ui.components.Symbol
 import com.ehsaan.play.core.ui.navigation.NavRoutes
 import com.ehsaan.play.core.utils.PreferencesHelper
 import com.ehsaan.play.data.local.entity.WatchlistItemEntity
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import com.ehsaan.play.feature.shared.media.components.WatchlistGridCard
 
 @OptIn(
@@ -72,6 +74,9 @@ fun HomeScreen(
     val scrollState = rememberScrollState()
 
     var showCustomizeDialog by remember { mutableStateOf(false) }
+    var selectedTrending by remember { mutableStateOf<com.ehsaan.play.core.model.Trending?>(null) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     var showContinueWatching by remember { mutableStateOf(PreferencesHelper.getBool("home_show_cw") ?: true) }
     var showRecentlyAdded by remember { mutableStateOf(PreferencesHelper.getBool("home_show_recent") ?: true) }
     var showTrending by remember { mutableStateOf(PreferencesHelper.getBool("home_show_trending") ?: true) }
@@ -79,6 +84,166 @@ fun HomeScreen(
 
     LaunchedEffect(Unit) {
         viewModel.getTrending("all", 1, "day")
+    }
+
+    if (selectedTrending != null) {
+        val t = selectedTrending!!
+        val tTitle = t.title ?: t.name ?: "Untitled"
+        val tYear = (t.releaseDate ?: t.firstAirDate)?.take(4).orEmpty()
+        val tType = if (t.mediaType == "tv") "Series" else "Movie"
+        val tRating = t.avgRating?.takeIf { it > 0.0 }?.let {
+            String.format(java.util.Locale.US, "%.1f", it)
+        }
+        androidx.compose.material3.ModalBottomSheet(
+            onDismissRequest = { selectedTrending = null },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .width(96.dp)
+                            .height(140.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                    ) {
+                        AsyncImage(
+                            model = "https://image.tmdb.org/t/p/w342${t.posterPath}",
+                            contentDescription = tTitle,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = tTitle,
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (tYear.isNotBlank()) {
+                                Surface(
+                                    shape = CircleShape,
+                                    color = MaterialTheme.colorScheme.secondaryContainer
+                                ) {
+                                    Text(
+                                        text = tYear,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                    )
+                                }
+                            }
+                            if (tRating != null) {
+                                Surface(
+                                    shape = CircleShape,
+                                    color = MaterialTheme.colorScheme.tertiaryContainer
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Symbol(
+                                            icon = R.drawable.star_24px,
+                                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                            size = 13.dp
+                                        )
+                                        Spacer(Modifier.width(4.dp))
+                                        Text(
+                                            text = tRating,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onTertiaryContainer
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.surfaceContainerHighest
+                        ) {
+                            Text(
+                                text = tType,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+                }
+                if (t.overview.isNotBlank()) {
+                    Text(
+                        text = t.overview,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 4,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    androidx.compose.material3.Button(
+                        onClick = { selectedTrending = null },
+                        shape = RoundedCornerShape(18.dp),
+                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.errorContainer,
+                            contentColor = MaterialTheme.colorScheme.onErrorContainer
+                        ),
+                        modifier = Modifier.weight(0.4f).height(54.dp)
+                    ) {
+                        Text("Cancel")
+                    }
+                    androidx.compose.material3.Button(
+                        onClick = {
+                            selectedTrending = null
+                            scope.launch(Dispatchers.IO) {
+                                val db = com.ehsaan.play.data.local.WatchMasterDatabase.getInstance(ctx)
+                                db.watchlistDao().insert(
+                                    WatchlistItemEntity(
+                                        id = t.id,
+                                        mediaType = t.mediaType,
+                                        title = tTitle,
+                                        overview = t.overview,
+                                        posterPath = t.posterPath,
+                                        backdropPath = t.backdropPath,
+                                        genreIds = t.genreIds,
+                                        releaseDate = t.releaseDate ?: t.firstAirDate,
+                                        addedDate = java.time.Instant.now(),
+                                        avgRating = t.avgRating
+                                    )
+                                )
+                                com.ehsaan.play.core.ui.snackbar.SnackbarManager.show("Added \"$tTitle\" to watchlist")
+                            }
+                        },
+                        shape = RoundedCornerShape(18.dp),
+                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        ),
+                        modifier = Modifier.weight(0.6f).height(54.dp)
+                    ) {
+                        Text("Add to watchlist")
+                    }
+                }
+            }
+        }
     }
 
     if (showCustomizeDialog) {
@@ -349,7 +514,24 @@ fun HomeScreen(
                     Card(
                         modifier = Modifier
                             .width(148.dp)
-                            .clickable { navController.navigate(NavRoutes.search()) },
+                            .clickable {
+                                val seasonPair = uiState.firstSeasonByShow[t.id]
+                                val inWatchlist = uiState.recentlyAdded.any { it.id == t.id } ||
+                                    uiState.continueWatching.any { it.item.id == t.id } ||
+                                    uiState.favorites.any { it.id == t.id } ||
+                                    seasonPair != null
+                                if (inWatchlist) {
+                                    if (t.mediaType == "movie") {
+                                        navController.navigate(NavRoutes.movieDetail(t.id))
+                                    } else if (seasonPair != null) {
+                                        navController.navigate(NavRoutes.tvDetail(t.id, seasonPair.first, seasonPair.second))
+                                    } else {
+                                        selectedTrending = t
+                                    }
+                                } else {
+                                    selectedTrending = t
+                                }
+                            },
                         shape = RoundedCornerShape(18.dp),
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
