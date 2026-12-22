@@ -1,19 +1,8 @@
-<img src="https://github.com/PranshulGG/WatchMaster/blob/master/app/src/main/res/drawable/app_icon.png" width="150"/>
+<p align="center">
+<img width="150" height="150" alt="Photo 2026-11-19 16 04 25 (3)" src="https://github.com/user-attachments/assets/4ba6d4f5-700d-4f1a-adf8-969446f24c0c" />
 
-# WatchMaster
-
-WatchMaster is an Android watchlist app for tracking TV shows and movies.  
-Built with **Kotlin**, **Jetpack Compose**, and **Material 3 Expressive**, powered by **TMDB**.
-
-Organize what you watch. That’s it. That’s the app.
-
-## 🖼 Screenshots
-
-<div align="center">
-  <img src="/screenshots/img_1.png" width="250"/>
-<img src="/screenshots/img_2.png" width="250"/>
-<img src="/screenshots/img_3.png" width="250"/>
-</div>
+# EHSAANPLAY-NATIVE
+A native android android based on kotilen and jetpack compose built for movie and series watchlist based on the project made by pyushGG
 
 ## 🚀 Features
 
@@ -30,5 +19,79 @@ Organize what you watch. That’s it. That’s the app.
 - **UI:** Jetpack Compose
 - **Design System:** Material 3 Expressive
 - **API:** [TMDB](https://www.themoviedb.org/)
+
+---
+
+# SHOWCASE
+
+<table>
+  <tr>
+    <td align="center">
+   <img width="720" height="1600" alt="Photo 2026-12-22 13 54 36" src="https://github.com/user-attachments/assets/617cd342-e69d-484d-a32d-be46b0f34865" />
+    </td>
+    <td align="center">
+   <img width="720" height="1600" alt="Photo 2026-12-22 13 55 05" src="https://github.com/user-attachments/assets/e18692b3-09f9-4d4a-a4d7-deb19b4f4568" />
+  </td>
+    <td align="center">
+   <img width="720" height="1600" alt="Photo 2026-12-22 13 55 51" src="https://github.com/user-attachments/assets/c5f33d85-fbba-4b19-937f-12c9b7d3d273" />
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+   <img width="720" height="1600" alt="Photo 2026-12-22 13 55 45" src="https://github.com/user-attachments/assets/6fbe0bd8-1bcc-4db0-b401-0d4c1be4e496" />
+    </td>
+    <td align="center">
+   <img width="720" height="1600" alt="Photo 2026-12-22 14 10 04" src="https://github.com/user-attachments/assets/fca0e1d6-5186-4fa2-8dfd-a10f94709ae4" />
+    </td>
+    <td align="center">
+   <img width="720" height="1600" alt="Photo 2026-12-22 14 10 14" src="https://github.com/user-attachments/assets/b2047ee1-6694-4cab-a76e-1101061bf4fa" />
+    </td>
+  </tr>
+</table>
+
+# THIS IS JUST STARTING. THE APP GETTING MATURE OVER TIME..
+
+  ---
+  
+<p align="center">
+  <a href="https://csehsaanstudio.pages.dev/#spport">
+   <img width="390" height="68" alt="image" src="https://github.com/user-attachments/assets/1c4eff36-12a8-4292-8de0-5aac82f22876" />
+  </a>
+</p>
+
+ <div align="center">
+
+## MORE FROM EHSAAN
+
+
+<p align="center">
+  <a href="https://instagram.com/csehsaan">
+    <img src="https://img.shields.io/badge/INSTAGRAM-D3D3D3?style=for-the-badge&logo=instagram&logoColor=111111&labelColor=D3D3D3" />
+  </a>
+  <a href="https://facebook.com/csehsaan">
+    <img src="https://img.shields.io/badge/FACEBOOK-D3D3D3?style=for-the-badge&logo=facebook&logoColor=111111&labelColor=D3D3D3" />
+  </a>
+  <a href="https://x.com/csehsaan">
+    <img src="https://img.shields.io/badge/X_TWITTER-D3D3D3?style=for-the-badge&logo=x&logoColor=111111&labelColor=D3D3D3" />
+  </a>
+  <a href="https://youtube.com/@csehsaan">
+    <img src="https://img.shields.io/badge/YOUTUBE-D3D3D3?style=for-the-badge&logo=youtube&logoColor=111111&labelColor=D3D3D3" />
+  </a>
+</p>
+
+[EHSAAN QR](https://ehsaanqr.ai.studio) |
+[EHSAAN FLOW](https://ehsaanflow.ai.studio) |
+[EHSAAAN COMPRESS](https://ehsaancompress.ai.studio) |
+[EHSAAN COLOUR](https://ehsaancolour.ai.studio)
+
+---
+
+<div align="center">
+This app is made by using different ai models and my creativity.
+</div>
+
+<div align="center">
+ <sub>Built with ❤️ for every movie lover</sub>
+ </div>
 
 
