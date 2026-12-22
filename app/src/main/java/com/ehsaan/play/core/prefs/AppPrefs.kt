@@ -10,7 +10,7 @@ object AppPrefs {
     private val _appTheme = mutableStateOf("System")
     private val _themeColor = mutableStateOf("#2196f3")
     private val _isCustomTheme = mutableStateOf(false)
-    private val _useDynamicColor = mutableStateOf(false)
+    private val _useDynamicColor = mutableStateOf(true)
     private val _isAmoledBlack = mutableStateOf(false)
     private val _reduceAnimations = mutableStateOf(false)
     private val _autoUpdateEnabled = mutableStateOf(true)
@@ -36,7 +36,7 @@ object AppPrefs {
             PreferencesHelper.getString("app_theme") ?: "System"
         _themeColor.value = PreferencesHelper.getString("theme_color") ?: "#2196f3"
         _isCustomTheme.value = PreferencesHelper.getBool("isCustomTheme") ?: false
-        _useDynamicColor.value = PreferencesHelper.getBool("useDynamicColor") ?: false
+        _useDynamicColor.value = PreferencesHelper.getBool("useDynamicColor") ?: true
         _isAmoledBlack.value = PreferencesHelper.getBool("isAmoledBlack") ?: false
         _reduceAnimations.value = PreferencesHelper.getBool("reduceAnimations") ?: false
         _autoUpdateEnabled.value = PreferencesHelper.getBool("autoUpdateEnabled") ?: true

@@ -279,11 +279,12 @@ fun PersonScreen(id: Long, navController: NavController) {
                                     ) {
                                         androidx.compose.material3.Button(
                                             onClick = { selectedCredit = null },
+                                            shape = RoundedCornerShape(18.dp),
                                             colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                                                 containerColor = MaterialTheme.colorScheme.errorContainer,
                                                 contentColor = MaterialTheme.colorScheme.onErrorContainer
                                             ),
-                                            modifier = Modifier.weight(0.4f).height(50.dp)
+                                            modifier = Modifier.weight(0.4f).height(54.dp)
                                         ) {
                                             Text("Cancel")
                                         }
@@ -311,11 +312,12 @@ fun PersonScreen(id: Long, navController: NavController) {
                                                     com.ehsaan.play.core.ui.snackbar.SnackbarManager.show("Added \"$cTitle\" to watchlist")
                                                 }
                                             },
+                                            shape = RoundedCornerShape(18.dp),
                                             colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                                                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                                                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                                             ),
-                                            modifier = Modifier.weight(0.6f).height(50.dp)
+                                            modifier = Modifier.weight(0.6f).height(54.dp)
                                         ) {
                                             Text("Add to watchlist")
                                         }

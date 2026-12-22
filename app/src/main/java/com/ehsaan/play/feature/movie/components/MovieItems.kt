@@ -48,8 +48,8 @@ fun MovieItems(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .nestedScroll(scrollBehavior)
             .nestedScroll(scrollBehaviorTopBar.nestedScrollConnection)
+            .nestedScroll(scrollBehavior)
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(if (useGridView) 16.dp else 2.dp)
     ) {

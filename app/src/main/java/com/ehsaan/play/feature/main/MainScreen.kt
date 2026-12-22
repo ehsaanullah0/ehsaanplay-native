@@ -45,8 +45,10 @@ fun MainScreen(
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
         topBar = {
             TopAppBar(
+                scrollBehavior = scrollBehaviorTopBar,
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
                 ),
                 title = {
                     Text(appBarTitles[selectedItem])
@@ -81,7 +83,8 @@ fun MainScreen(
             when (selectedItem) {
                 0 -> HomeScreen(
                     navController,
-                    scrollBehavior = scrollBehavior
+                    scrollBehavior = scrollBehavior,
+                    scrollBehaviorTopBar = scrollBehaviorTopBar
                 )
 
                 1 -> MovieHomeScreen(

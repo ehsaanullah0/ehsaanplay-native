@@ -30,8 +30,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,19 +57,69 @@ import com.ehsaan.play.core.utils.PreferencesHelper
 import com.ehsaan.play.data.local.entity.WatchlistItemEntity
 import com.ehsaan.play.feature.shared.media.components.WatchlistGridCard
 
-@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(
+    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+    androidx.compose.material3.ExperimentalMaterial3Api::class
+)
 @Composable
 fun HomeScreen(
     navController: NavController,
     scrollBehavior: androidx.compose.material3.FloatingToolbarScrollBehavior? = null,
+    scrollBehaviorTopBar: androidx.compose.material3.TopAppBarScrollBehavior? = null,
     viewModel: HomeScreenViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val scrollState = rememberScrollState()
 
+    var showCustomizeDialog by remember { mutableStateOf(false) }
+    var showContinueWatching by remember { mutableStateOf(PreferencesHelper.getBool("home_show_cw") ?: true) }
+    var showRecentlyAdded by remember { mutableStateOf(PreferencesHelper.getBool("home_show_recent") ?: true) }
+    var showTrending by remember { mutableStateOf(PreferencesHelper.getBool("home_show_trending") ?: true) }
+    var showFavorites by remember { mutableStateOf(PreferencesHelper.getBool("home_show_favs") ?: true) }
+
+    LaunchedEffect(Unit) {
+        viewModel.getTrending("all", 1, "day")
+    }
+
+    if (showCustomizeDialog) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showCustomizeDialog = false },
+            title = { Text("Customize home page") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    HomeSectionToggleRow("Continue watching", showContinueWatching) {
+                        showContinueWatching = it
+                        PreferencesHelper.setBool("home_show_cw", it)
+                    }
+                    HomeSectionToggleRow("Recently added", showRecentlyAdded) {
+                        showRecentlyAdded = it
+                        PreferencesHelper.setBool("home_show_recent", it)
+                    }
+                    HomeSectionToggleRow("Trending now", showTrending) {
+                        showTrending = it
+                        PreferencesHelper.setBool("home_show_trending", it)
+                    }
+                    HomeSectionToggleRow("Personal favorites", showFavorites) {
+                        showFavorites = it
+                        PreferencesHelper.setBool("home_show_favs", it)
+                    }
+                }
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { showCustomizeDialog = false }) {
+                    Text("Done")
+                }
+            }
+        )
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .then(
+                if (scrollBehaviorTopBar != null) Modifier.nestedScroll(scrollBehaviorTopBar.nestedScrollConnection)
+                else Modifier
+            )
             .then(
                 if (scrollBehavior != null) Modifier.nestedScroll(scrollBehavior)
                 else Modifier
@@ -84,13 +138,29 @@ fun HomeScreen(
             modifier = Modifier.padding(start = 2.dp)
         )
         Spacer(modifier = Modifier.height(6.dp))
-        Text(
-            text = "Your Cinema\nShelf",
-            style = MaterialTheme.typography.displaySmall,
-            fontWeight = FontWeight.ExtraBold,
-            color = MaterialTheme.colorScheme.onSurface,
-            lineHeight = MaterialTheme.typography.displaySmall.lineHeight
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = "Your Cinema\nShelf",
+                style = MaterialTheme.typography.displaySmall,
+                fontWeight = FontWeight.ExtraBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                lineHeight = MaterialTheme.typography.displaySmall.lineHeight
+            )
+            androidx.compose.material3.FilledTonalIconButton(
+                onClick = { showCustomizeDialog = true },
+                modifier = Modifier.size(44.dp)
+            ) {
+                Symbol(
+                    icon = R.drawable.edit_24px,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    size = 20.dp
+                )
+            }
+        }
         Spacer(modifier = Modifier.height(16.dp))
 
         val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
@@ -136,7 +206,7 @@ fun HomeScreen(
         }
 
         // Continue Watching: horizontally scrollable, 2 stacked titles per column
-        if (uiState.continueWatching.isNotEmpty()) {
+        if (showContinueWatching && uiState.continueWatching.isNotEmpty()) {
             Spacer(modifier = Modifier.height(28.dp))
             Text(
                 text = "Continue watching",
@@ -248,8 +318,85 @@ fun HomeScreen(
             }
         }
 
+        // Trending Now section (below Recently added)
+        if (showTrending && viewModel.trendingDay.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(28.dp))
+            Text(
+                text = "Trending now",
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "Popular movies and TV series today",
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(14.dp))
+
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(end = 4.dp)
+            ) {
+                items(
+                    items = viewModel.trendingDay.take(15),
+                    key = { "trend_${it.mediaType}_${it.id}" }
+                ) { t ->
+                    val tTitle = t.title ?: t.name ?: "Untitled"
+                    val tType = if (t.mediaType == "tv") "TV show" else "Movie"
+                    val tPoster = "https://image.tmdb.org/t/p/w342${t.posterPath}"
+                    Card(
+                        modifier = Modifier
+                            .width(148.dp)
+                            .clickable { navController.navigate(NavRoutes.search()) },
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                        )
+                    ) {
+                        Column {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .aspectRatio(0.68f)
+                                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                            ) {
+                                AsyncImage(
+                                    model = tPoster,
+                                    contentDescription = tTitle,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            }
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 10.dp)
+                            ) {
+                                Text(
+                                    text = tTitle,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = tType,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         // Personal Favorites 2-column grid at the very bottom
-        if (uiState.favorites.isNotEmpty()) {
+        if (showFavorites && uiState.favorites.isNotEmpty()) {
             Spacer(modifier = Modifier.height(28.dp))
             Text(
                 text = "Personal favorites",
@@ -298,6 +445,29 @@ fun HomeScreen(
 
         // Bottom spacing so content clears floating bottom toolbar
         Spacer(modifier = Modifier.height(120.dp))
+    }
+}
+
+@Composable
+private fun HomeSectionToggleRow(
+    label: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        androidx.compose.material3.Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange
+        )
     }
 }
 

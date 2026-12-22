@@ -22,12 +22,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -60,9 +63,50 @@ private data class ChangelogVersion(
     val items: List<ChangelogItem>
 )
 
-private val ehsaanplayChangelog = listOf(
-    ChangelogVersion(
-        version = "v1.1.8",
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun rememberEhsaanplayChangelog(): List<ChangelogVersion> {
+    val cookie9 = MaterialShapes.Cookie9Sided.toShape()
+    val cookie7 = MaterialShapes.Cookie7Sided.toShape()
+    val cookie6 = MaterialShapes.Cookie6Sided.toShape()
+    val cookie4 = MaterialShapes.Cookie4Sided.toShape()
+    return remember(cookie9, cookie7, cookie6, cookie4) {
+        listOf(
+            ChangelogVersion(
+                version = "v1.1.9",
+                items = listOf(
+                    ChangelogItem(
+                        title = "Trending Now & Home Customization",
+                        description = "Added Trending now carousel below Recently added and a pencil button next to Your Cinema Shelf to hide/unhide home sections.",
+                        icon = R.drawable.trending_up_24px,
+                        badgeShape = cookie9,
+                        colorPair = { it.primaryContainer to it.onPrimaryContainer }
+                    ),
+                    ChangelogItem(
+                        title = "Scrollable TopBar & Smooth Lists",
+                        description = "Made TopBar scroll across all tabs and fixed nested-scroll lock on Movies & TV series pages.",
+                        icon = R.drawable.home_filled_24px,
+                        badgeShape = cookie7,
+                        colorPair = { it.secondaryContainer to it.onSecondaryContainer }
+                    ),
+                    ChangelogItem(
+                        title = "Full-Screen Updater & Side-by-Side Actions",
+                        description = "Edge-to-edge Update/Up-to-date window with Releases + Close/Download side-by-side buttons.",
+                        icon = R.drawable.download_24px,
+                        badgeShape = cookie6,
+                        colorPair = { it.tertiaryContainer to it.onTertiaryContainer }
+                    ),
+                    ChangelogItem(
+                        title = "Refresh All Titles from TMDB",
+                        description = "Added a pill under Settings → Tweaks to refresh watchlist metadata with a wavy progress bar and live count. Dynamic colors enabled by default.",
+                        icon = R.drawable.refresh_24px,
+                        badgeShape = cookie4,
+                        colorPair = { it.primaryContainer to it.onPrimaryContainer }
+                    )
+                )
+            ),
+            ChangelogVersion(
+                version = "v1.1.8",
         items = listOf(
             ChangelogItem(
                 title = "Your Cinema Shelf Redesign",
@@ -342,12 +386,15 @@ private val ehsaanplayChangelog = listOf(
             )
         )
     )
-)
+        )
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChangelogScreen(navController: NavController) {
     val colorScheme = MaterialTheme.colorScheme
+    val ehsaanplayChangelog = rememberEhsaanplayChangelog()
     val reduceAnimations = LocalAppPrefs.current.reduceAnimations
     var visible by remember { mutableStateOf(reduceAnimations) }
     LaunchedEffect(Unit) { visible = true }

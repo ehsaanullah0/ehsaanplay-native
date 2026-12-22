@@ -13,6 +13,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -147,6 +148,7 @@ fun WatchMasterApp() {
                     onDismissRequest = {},
                     properties = DialogProperties(
                         usePlatformDefaultWidth = false,
+                        decorFitsSystemWindows = false,
                         dismissOnBackPress = false,
                         dismissOnClickOutside = false
                     )
@@ -265,10 +267,29 @@ fun WatchMasterApp() {
                                 }
 
                                 if (update != null && !isCheckingUpdate) {
-                                    Column(
+                                    Row(
                                         modifier = Modifier.fillMaxWidth(),
-                                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                                     ) {
+                                        Button(
+                                            enabled = !isDownloadingUpdate,
+                                            onClick = {
+                                                context.startActivity(
+                                                    Intent(Intent.ACTION_VIEW, Uri.parse(update.releasePageUrl))
+                                                )
+                                            },
+                                            shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = MaterialTheme.colorScheme.errorContainer,
+                                                contentColor = MaterialTheme.colorScheme.onErrorContainer
+                                            ),
+                                            modifier = Modifier
+                                                .weight(0.42f)
+                                                .height(54.dp)
+                                        ) {
+                                            Text("Release")
+                                        }
+
                                         Button(
                                             enabled = !isDownloadingUpdate,
                                             onClick = {
@@ -288,39 +309,57 @@ fun WatchMasterApp() {
                                                     AppUpdater.showUpdateScreen.value = false
                                                 }
                                             },
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(52.dp)
-                                        ) {
-                                            Text(if (isDownloadingUpdate) "Downloading..." else "Download & Install")
-                                        }
-
-                                        Button(
-                                            enabled = !isDownloadingUpdate,
-                                            onClick = {
-                                                context.startActivity(
-                                                    Intent(Intent.ACTION_VIEW, Uri.parse(update.releasePageUrl))
-                                                )
-                                            },
+                                            shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
                                             colors = ButtonDefaults.buttonColors(
-                                                containerColor = MaterialTheme.colorScheme.error,
-                                                contentColor = MaterialTheme.colorScheme.onError
+                                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                                             ),
                                             modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(52.dp)
+                                                .weight(0.58f)
+                                                .height(54.dp)
                                         ) {
-                                            Text("Go to release")
+                                            Text(if (isDownloadingUpdate) "Downloading..." else "Download")
                                         }
                                     }
                                 } else if (!isCheckingUpdate) {
-                                    Button(
-                                        onClick = { AppUpdater.showUpdateScreen.value = false },
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .height(52.dp)
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                                     ) {
-                                        Text("Close")
+                                        Button(
+                                            onClick = {
+                                                context.startActivity(
+                                                    Intent(
+                                                        Intent.ACTION_VIEW,
+                                                        Uri.parse("https://github.com/ehsaanullah0/ehsaanplay-native/releases")
+                                                    )
+                                                )
+                                            },
+                                            shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = MaterialTheme.colorScheme.errorContainer,
+                                                contentColor = MaterialTheme.colorScheme.onErrorContainer
+                                            ),
+                                            modifier = Modifier
+                                                .weight(0.45f)
+                                                .height(54.dp)
+                                        ) {
+                                            Text("Releases")
+                                        }
+
+                                        Button(
+                                            onClick = { AppUpdater.showUpdateScreen.value = false },
+                                            shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                            ),
+                                            modifier = Modifier
+                                                .weight(0.55f)
+                                                .height(54.dp)
+                                        ) {
+                                            Text("Close")
+                                        }
                                     }
                                 }
                             }

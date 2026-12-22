@@ -26,6 +26,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -63,11 +65,13 @@ import com.ehsaan.play.core.ui.snackbar.SnackbarManager
 import com.ehsaan.play.core.utils.AppUpdater
 import com.ehsaan.play.feature.setting.components.ColorPickerBtn
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
 import java.net.URL
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SettingsScreen(navController: NavController) {
 
@@ -91,6 +95,9 @@ fun SettingsScreen(navController: NavController) {
     var omdbDraft by remember(prefs.omdbApiKey) { mutableStateOf(prefs.omdbApiKey) }
     var apiTestStatus by remember { mutableStateOf<String?>(null) }
     var isCheckingUpdate by remember { mutableStateOf(false) }
+    var isRefreshingLibrary by remember { mutableStateOf(false) }
+    var refreshCurrent by remember { mutableStateOf(0) }
+    var refreshTotal by remember { mutableStateOf(0) }
 
     val infiniteTransition = rememberInfiniteTransition(label = "update_spin")
     val spinAngle by infiniteTransition.animateFloat(
@@ -225,6 +232,65 @@ fun SettingsScreen(navController: NavController) {
                     "Stream posters & backdrops directly from TMDB to save storage (off = cache offline)",
                     prefs.onlineArtworkOnly
                 ) { prefs.setOnlineArtworkOnly(it) }
+
+                Button(
+                    enabled = !isRefreshingLibrary,
+                    onClick = {
+                        scope.launch {
+                            isRefreshingLibrary = true
+                            refreshCurrent = 0
+                            refreshTotal = 0
+                            val count = withContext(Dispatchers.IO) {
+                                val db = com.ehsaan.play.data.local.WatchMasterDatabase.getInstance(context)
+                                val all = db.watchlistDao().getAll().first()
+                                withContext(Dispatchers.Main) { refreshTotal = all.size }
+                                val apiKey = prefs.customTmdbApiKey.trim().ifBlank { BuildConfig.TMDB_API_KEY }
+                                all.forEachIndexed { idx, item ->
+                                    runCatching {
+                                        val endpoint = if (item.mediaType == "tv") "tv/${item.id}" else "movie/${item.id}"
+                                        val conn = (URL("https://api.tmdb.org/3/$endpoint?api_key=$apiKey&language=en-US")
+                                            .openConnection() as HttpURLConnection).apply {
+                                            requestMethod = "GET"
+                                            connectTimeout = 7000
+                                            readTimeout = 7000
+                                        }
+                                        if (conn.responseCode in 200..299) {
+                                            val json = org.json.JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
+                                            val updated = item.copy(
+                                                posterPath = json.optString("poster_path", item.posterPath ?: "").ifBlank { item.posterPath },
+                                                backdropPath = json.optString("backdrop_path", item.backdropPath ?: "").ifBlank { item.backdropPath },
+                                                overview = json.optString("overview", item.overview ?: "").ifBlank { item.overview },
+                                                avgRating = json.optDouble("vote_average", item.avgRating ?: 0.0)
+                                            )
+                                            db.watchlistDao().insert(updated)
+                                        }
+                                        conn.disconnect()
+                                    }
+                                    withContext(Dispatchers.Main) { refreshCurrent = idx + 1 }
+                                }
+                                all.size
+                            }
+                            isRefreshingLibrary = false
+                            SnackbarManager.show("Refreshed $count title${if (count == 1) "" else "s"} from TMDB")
+                        }
+                    },
+                    shape = CircleShape,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(if (isRefreshingLibrary) "Refreshing $refreshCurrent / $refreshTotal..." else "Refresh all titles from TMDB")
+                }
+
+                if (isRefreshingLibrary && refreshTotal > 0) {
+                    LinearWavyProgressIndicator(
+                        progress = { (refreshCurrent.toFloat() / refreshTotal.toFloat()).coerceIn(0f, 1f) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Text(
+                        text = "$refreshCurrent / $refreshTotal titles updated",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
 
             // API & Connections
