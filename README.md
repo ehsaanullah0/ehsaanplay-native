@@ -57,7 +57,8 @@ A native android android based on kotilen and jetpack compose built for movie an
   </tr>
 </table>
 
-# THIS IS JUST STARTING. THE APP GETTING MATURE OVER TIME..
+## THIS IS JUST STARTING. THE APP GETTING MATURE OVER TIME..
+### open issue if found bug or open discussion if want a feature request
 
   ---
   
