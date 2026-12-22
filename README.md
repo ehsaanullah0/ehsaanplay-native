@@ -4,6 +4,14 @@
 # EHSAANPLAY-NATIVE
 A native android android based on kotilen and jetpack compose built for movie and series watchlist based on the project made by pyushGG
 
+# RESOURCES
+
+
+[<img width="212" height="60" src="https://github.com/user-attachments/assets/9151bdd1-3a42-49ba-948d-89356ceaf511" />](https://ehsaanplay.ai.studio/)
+[<img width="212" height="60" alt="image" src="https://github.com/user-attachments/assets/a4bb18e6-083a-4634-88e4-d01cab4cc205" />
+](https://github.com/ehsaanullah0/ehsaanplay-native/releases)
+</a>
+
 ## 🚀 Features
 
 - 📺 Browse and track TV shows & movies
