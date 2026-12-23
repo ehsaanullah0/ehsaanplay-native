@@ -59,8 +59,8 @@ class HomeScreenViewModel @Inject constructor(
                 if (!isWatching) return@mapNotNull null
 
                 val activeSeason = watchingSeason ?: showSeasons.firstOrNull()
-                val watchedEps = showSeasons.sumOf { it.lastEpWatched ?: 0 }
-                val totalEps = showSeasons.sumOf { it.episodeCount }
+                val watchedEps = activeSeason?.lastEpWatched ?: showSeasons.sumOf { it.lastEpWatched ?: 0 }
+                val totalEps = (activeSeason?.episodeCount ?: showSeasons.sumOf { it.episodeCount }).coerceAtLeast(1)
                 ContinueWatchingItem(
                     item = item,
                     watchedEpisodes = watchedEps,

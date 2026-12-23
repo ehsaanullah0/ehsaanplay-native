@@ -44,6 +44,8 @@ fun MovieItems(
     normalItems: List<WatchlistItemEntity>
 ) {
     val useGridView = LocalAppPrefs.current.useGridView
+    val sortedPinned = pinnedItems.sortedByDescending { it.addedDate }
+    val sortedNormal = normalItems.sortedByDescending { it.addedDate }
 
     LazyColumn(
         modifier = Modifier
@@ -69,7 +71,7 @@ fun MovieItems(
             }
 
             if (useGridView) {
-                items(pinnedItems.chunked(2)) { pair ->
+                items(sortedPinned.chunked(2)) { pair ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -111,7 +113,7 @@ fun MovieItems(
         }
 
         if (useGridView) {
-            items(normalItems.chunked(2)) { pair ->
+            items(sortedNormal.chunked(2)) { pair ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)

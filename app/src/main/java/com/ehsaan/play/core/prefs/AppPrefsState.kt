@@ -33,6 +33,9 @@ data class AppPrefsState(
     val onlineArtworkOnly: Boolean,
     val setOnlineArtworkOnly: (Boolean) -> Unit,
 
+    val hideBottomNavLabels: Boolean,
+    val setHideBottomNavLabels: (Boolean) -> Unit,
+
     val themeVariant: ThemeVariantType,
     val setThemeVariant: (ThemeVariantType) -> Unit,
 

@@ -43,7 +43,9 @@ import com.ehsaan.play.feature.tv.detail.ui.TvDetailsEpisodeInfoSheet
 fun EpisodesSection(
     episodes: List<TvEpisodeEntity>,
     viewModel: TvDetailsViewModel,
-    season: SeasonEntity
+    season: SeasonEntity,
+    allSeasons: List<SeasonEntity> = listOf(season),
+    onSelectSeason: (SeasonEntity) -> Unit = {}
 ) {
     var showSheet by remember { mutableStateOf(false) }
     var currentEp by remember { mutableStateOf<TvEpisodeEntity?>(null) }
@@ -112,20 +114,37 @@ fun EpisodesSection(
                         )
                     }
 
+                    val allWatched = watchedCount == episodes.size && episodes.isNotEmpty()
+                    val isLastSeason = allSeasons.maxOfOrNull { it.seasonNumber } == season.seasonNumber
                     Surface(
                         shape = RoundedCornerShape(18.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        color = if (allWatched) MaterialTheme.colorScheme.errorContainer
+                        else MaterialTheme.colorScheme.secondaryContainer,
                         modifier = Modifier.clickable {
-                            if (episodes.isNotEmpty()) {
+                            if (episodes.isEmpty()) return@clickable
+                            if (allWatched) {
+                                episodes.forEach { ep ->
+                                    if (ep.isWatched) {
+                                        viewModel.markEpUnWatched(ep.epId, season.seasonId, ep.episode_number)
+                                    }
+                                }
+                            } else {
+                                if (season.status != WatchStatus.WATCHING && season.status != WatchStatus.FINISHED) {
+                                    watchlistViewModel.startSeason(season.seasonId)
+                                }
                                 viewModel.markAllEpsWatched(season.seasonId, episodes.size)
+                                if (isLastSeason) {
+                                    viewModel.showRatingDialog()
+                                }
                             }
                         }
                     ) {
                         Text(
-                            text = if (watchedCount == episodes.size && episodes.isNotEmpty()) "ALL\nDONE" else "MARK\nALL",
+                            text = if (allWatched) "DESELECT\nALL" else "MARK\nALL",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            color = if (allWatched) MaterialTheme.colorScheme.onErrorContainer
+                            else MaterialTheme.colorScheme.onSecondaryContainer,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
                         )
@@ -135,18 +154,35 @@ fun EpisodesSection(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // Season chip
-            Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.secondaryContainer
+            // Season tabs: <=4 => "Season 1", "Season 2", "S-3", "S-4" | >4 => "Season 1", "S-2", "S-3", ...
+            androidx.compose.foundation.lazy.LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Text(
-                    text = "Season ${season.seasonNumber}",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-                )
+                items(allSeasons.size) { idx ->
+                    val s = allSeasons[idx]
+                    val isSelected = s.seasonNumber == season.seasonNumber
+                    val label = if (allSeasons.size <= 4) {
+                        if (s.seasonNumber <= 2) "Season ${s.seasonNumber}" else "S-${s.seasonNumber}"
+                    } else {
+                        if (s.seasonNumber == 1) "Season 1" else "S-${s.seasonNumber}"
+                    }
+                    Surface(
+                        shape = CircleShape,
+                        color = if (isSelected) MaterialTheme.colorScheme.primaryContainer
+                        else MaterialTheme.colorScheme.surfaceContainerHighest,
+                        modifier = Modifier.clickable { onSelectSeason(s) }
+                    ) {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                            color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                        )
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.height(12.dp))

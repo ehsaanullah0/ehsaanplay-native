@@ -137,8 +137,9 @@ fun MainFloatingToolbar(
                                             size = 20.dp
                                         )
                                     }
+                                    val hideLabels = com.ehsaan.play.core.prefs.LocalAppPrefs.current.hideBottomNavLabels
                                     AnimatedVisibility(
-                                        visible = selectedItem == index,
+                                        visible = selectedItem == index && !hideLabels,
                                         enter = expandHorizontally(motionScheme.defaultSpatialSpec()),
                                         exit = shrinkHorizontally(motionScheme.defaultSpatialSpec())
                                     ) {

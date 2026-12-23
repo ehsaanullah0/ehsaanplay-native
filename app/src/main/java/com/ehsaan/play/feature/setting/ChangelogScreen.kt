@@ -73,6 +73,46 @@ private fun rememberEhsaanplayChangelog(): List<ChangelogVersion> {
     return remember(cookie9, cookie7, cookie6, cookie4) {
         listOf(
             ChangelogVersion(
+                version = "v1.2.0",
+                items = listOf(
+                    ChangelogItem(
+                        title = "Icons-Only Bottom Navigation",
+                        description = "Added a toggle under Settings → Tweaks to hide text labels from the bottom navigation pill.",
+                        icon = R.drawable.home_filled_24px,
+                        badgeShape = cookie9,
+                        colorPair = { it.primaryContainer to it.onPrimaryContainer }
+                    ),
+                    ChangelogItem(
+                        title = "Continue Watching Progress Fix",
+                        description = "Fixed TV series Continue Watching cards to read active season watched episodes and total count accurately.",
+                        icon = R.drawable.tv_24px,
+                        badgeShape = cookie7,
+                        colorPair = { it.tertiaryContainer to it.onTertiaryContainer }
+                    ),
+                    ChangelogItem(
+                        title = "Latest Added First",
+                        description = "Movies and TV series watchlist grids now sort the most recently added titles at the top.",
+                        icon = R.drawable.view_apps_24px,
+                        badgeShape = cookie6,
+                        colorPair = { it.secondaryContainer to it.onSecondaryContainer }
+                    ),
+                    ChangelogItem(
+                        title = "List Icon Colors & Favorite Action",
+                        description = "Added color swatches in the custom list icon picker and added Favorite action in the watchlist long-press sheet.",
+                        icon = R.drawable.favorite_24px,
+                        badgeShape = cookie4,
+                        colorPair = { it.errorContainer to it.onErrorContainer }
+                    ),
+                    ChangelogItem(
+                        title = "Random Pick & Smart Season Tabs",
+                        description = "Added Random Pick dialog on Home/Movies/TV with favorite heart, Randomize & Open details pills. Formatted season tabs (Season 1, S-2...) and added DESELECT ALL + last-season rating trigger.",
+                        icon = R.drawable.refresh_24px,
+                        badgeShape = cookie9,
+                        colorPair = { it.tertiaryContainer to it.onTertiaryContainer }
+                    )
+                )
+            ),
+            ChangelogVersion(
                 version = "v1.1.9",
                 items = listOf(
                     ChangelogItem(

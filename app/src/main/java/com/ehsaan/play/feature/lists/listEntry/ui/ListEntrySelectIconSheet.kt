@@ -50,12 +50,44 @@ fun ListEntrySelectIconSheet(
                 viewModel.hideSelectListIconSheet()
             },
         ) {
-            Box(
+            androidx.compose.foundation.layout.Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 16.dp),
-                contentAlignment = Alignment.Center
+                    .padding(vertical = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                // Color selector row for custom list icon
+                val colorOptions = listOf(
+                    "#6750A4", "#0061A4", "#006E1C", "#B3261E", "#7D5260", "#E65100", "#00838F"
+                )
+                var selectedColorHex by remember {
+                    mutableStateOf(
+                        com.ehsaan.play.core.utils.PreferencesHelper.getString("last_list_icon_color")
+                            ?: colorOptions.first()
+                    )
+                }
+                androidx.compose.foundation.layout.Row(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    colorOptions.forEach { hex ->
+                        val c = androidx.compose.ui.graphics.Color(android.graphics.Color.parseColor(hex))
+                        androidx.compose.material3.Surface(
+                            onClick = {
+                                selectedColorHex = hex
+                                com.ehsaan.play.core.utils.PreferencesHelper.setString("last_list_icon_color", hex)
+                            },
+                            shape = androidx.compose.foundation.shape.CircleShape,
+                            color = c,
+                            modifier = Modifier.size(if (selectedColorHex == hex) 34.dp else 28.dp),
+                            border = if (selectedColorHex == hex) {
+                                androidx.compose.foundation.BorderStroke(2.5.dp, MaterialTheme.colorScheme.onSurface)
+                            } else null
+                        ) {}
+                    }
+                }
+
                 FlowRow(
                     verticalArrangement = Arrangement.spacedBy(5.dp),
                     horizontalArrangement = Arrangement.spacedBy(5.dp)

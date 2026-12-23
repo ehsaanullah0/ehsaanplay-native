@@ -26,8 +26,8 @@ android {
         applicationId = "com.ehsaan.play"
         minSdk = 24
         targetSdk = 36
-        versionCode = 27
-        versionName = "1.1.9"
+        versionCode = 28
+        versionName = "1.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

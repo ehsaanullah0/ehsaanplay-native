@@ -228,6 +228,11 @@ fun SettingsScreen(navController: NavController) {
                     prefs.useListGridView
                 ) { prefs.setUseListGridView(it) }
                 SettingsSwitchRow(
+                    "Icons-only bottom navigation",
+                    "Hide tab text labels from the bottom navigation pill",
+                    prefs.hideBottomNavLabels
+                ) { prefs.setHideBottomNavLabels(it) }
+                SettingsSwitchRow(
                     "Online artwork only",
                     "Stream posters & backdrops directly from TMDB to save storage (off = cache offline)",
                     prefs.onlineArtworkOnly

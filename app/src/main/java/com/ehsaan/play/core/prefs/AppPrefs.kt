@@ -17,6 +17,7 @@ object AppPrefs {
     private val _useGridView = mutableStateOf(true)
     private val _useListGridView = mutableStateOf(true)
     private val _onlineArtworkOnly = mutableStateOf(false)
+    private val _hideBottomNavLabels = mutableStateOf(false)
     private val _defaultTab = mutableStateOf("Home")
     private val _customTmdbApiKey = mutableStateOf("")
     private val _omdbApiKey = mutableStateOf("")
@@ -43,6 +44,7 @@ object AppPrefs {
         _useGridView.value = PreferencesHelper.getBool("useGridView") ?: true
         _useListGridView.value = PreferencesHelper.getBool("useListGridView") ?: true
         _onlineArtworkOnly.value = PreferencesHelper.getBool("onlineArtworkOnly") ?: false
+        _hideBottomNavLabels.value = PreferencesHelper.getBool("hideBottomNavLabels") ?: false
         _themeVariant.value =
             PreferencesHelper.getString("theme_variant")
                 ?.let {
@@ -114,6 +116,12 @@ object AppPrefs {
         setOnlineArtworkOnly = {
             _onlineArtworkOnly.value = it
             PreferencesHelper.setBool("onlineArtworkOnly", it)
+        },
+
+        hideBottomNavLabels = _hideBottomNavLabels.value,
+        setHideBottomNavLabels = {
+            _hideBottomNavLabels.value = it
+            PreferencesHelper.setBool("hideBottomNavLabels", it)
         },
 
         themeVariant = _themeVariant.value,

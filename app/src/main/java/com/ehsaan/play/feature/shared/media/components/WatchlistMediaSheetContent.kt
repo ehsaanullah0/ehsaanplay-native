@@ -69,6 +69,18 @@ fun WatchlistMediaSheetContent(
                 )
             } else null,
 
+            if (!isTv || !mediaOptions) {
+                SettingTile.ActionTile(
+                    leading = { SettingsTileIcon(R.drawable.favorite_24px) },
+                    title = "Toggle favorite",
+                    onClick = {
+                        viewModel.setFavorite(id, true)
+                        com.ehsaan.play.core.ui.snackbar.SnackbarManager.show("Added to favorites")
+                        onDismiss()
+                    }
+                )
+            } else null,
+
             SettingTile.ActionTile(
                 leading = { SettingsTileIcon(R.drawable.delete_24px) },
                 title = if ((isTv && !mediaOptions)) "Delete series" else "Delete",
