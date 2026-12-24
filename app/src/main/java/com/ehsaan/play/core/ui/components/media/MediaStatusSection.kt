@@ -62,11 +62,11 @@ fun MediaStatusSection(status: WatchStatus, onClick: () -> Unit = {}) {
         modifier = Modifier
             .padding(start = 16.dp, end = 16.dp, top = 10.dp)
             .fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Surface(
             color = statusContainerColor,
-            shape = RoundedCornerShape(ShapeRadius.Large),
+            shape = RoundedCornerShape(topStart = 24.dp, bottomStart = 24.dp, topEnd = 6.dp, bottomEnd = 6.dp),
         ) {
             Row(
                 modifier = Modifier
@@ -97,12 +97,12 @@ fun MediaStatusSection(status: WatchStatus, onClick: () -> Unit = {}) {
             onClick = {
                 onClick()
             },
+            shape = RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 24.dp, bottomEnd = 24.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = colorScheme.primary,
                 contentColor = colorScheme.onPrimary
             ),
             contentPadding = ButtonDefaults.contentPaddingFor(48.dp),
-            shapes = ButtonDefaults.shapes()
         ) {
             Text(
                 "Where to watch",

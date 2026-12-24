@@ -197,11 +197,11 @@ fun HomeScreen(
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     androidx.compose.material3.Button(
                         onClick = { selectedTrending = null },
-                        shape = RoundedCornerShape(18.dp),
+                        shape = RoundedCornerShape(topStart = 28.dp, bottomStart = 28.dp, topEnd = 6.dp, bottomEnd = 6.dp),
                         colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.errorContainer,
                             contentColor = MaterialTheme.colorScheme.onErrorContainer
@@ -232,7 +232,7 @@ fun HomeScreen(
                                 com.ehsaan.play.core.ui.snackbar.SnackbarManager.show("Added \"$tTitle\" to watchlist")
                             }
                         },
-                        shape = RoundedCornerShape(18.dp),
+                        shape = RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 28.dp, bottomEnd = 28.dp),
                         colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primaryContainer,
                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -418,15 +418,16 @@ fun HomeScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(28.dp))
+        if (showRecentlyAdded) {
+            Spacer(modifier = Modifier.height(28.dp))
 
-        // "Recently added" section
-        Text(
-            text = "Recently added",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface
-        )
+            // "Recently added" section
+            Text(
+                text = "Recently added",
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = "Your latest additions to Ehsaanplay",
@@ -481,6 +482,7 @@ fun HomeScreen(
                     )
                 }
             }
+        }
         }
 
         // Trending Now section (below Recently added)

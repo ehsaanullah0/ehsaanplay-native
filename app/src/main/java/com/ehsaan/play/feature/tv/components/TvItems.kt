@@ -21,7 +21,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
@@ -32,7 +35,10 @@ import com.ehsaan.play.core.prefs.LocalAppPrefs
 import com.ehsaan.play.core.ui.navigation.NavRoutes
 import com.ehsaan.play.data.local.entity.SeasonEntity
 import com.ehsaan.play.data.local.entity.WatchlistItemEntity
+import com.ehsaan.play.feature.shared.media.components.WatchlistFilterBar
 import com.ehsaan.play.feature.shared.media.components.WatchlistGridCard
+import com.ehsaan.play.feature.shared.media.components.WatchlistSortOption
+import com.ehsaan.play.feature.shared.media.components.applyWatchlistFilterAndSort
 import com.ehsaan.play.feature.shared.media.components.tv.TvWatchlistRow
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
@@ -50,8 +56,13 @@ fun TvItems(
         seasons.groupBy { it.showId }
     }
     val useGridView = LocalAppPrefs.current.useGridView
-    val sortedPinned = pinnedItems.sortedByDescending { it.addedDate }
-    val sortedNormal = normalItems.sortedByDescending { it.addedDate }
+    var filterQuery by remember { mutableStateOf("") }
+    var sortOption by remember { mutableStateOf(WatchlistSortOption.RECENTLY_ADDED) }
+    var statusFilter by remember { mutableStateOf(com.ehsaan.play.feature.shared.media.components.WatchlistStatusFilter.ALL) }
+    var formatFilter by remember { mutableStateOf(com.ehsaan.play.feature.shared.media.components.WatchlistFormatFilter.ALL) }
+    var selectedGenre by remember { mutableStateOf("All Genres") }
+    val sortedPinned = applyWatchlistFilterAndSort(pinnedItems, filterQuery, sortOption, statusFilter, formatFilter, selectedGenre)
+    val sortedNormal = applyWatchlistFilterAndSort(normalItems, filterQuery, sortOption, statusFilter, formatFilter, selectedGenre)
 
     LazyColumn(
         modifier = Modifier
@@ -62,7 +73,19 @@ fun TvItems(
         verticalArrangement = Arrangement.spacedBy(if (useGridView) 16.dp else 2.dp)
     ) {
         item {
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(8.dp))
+            WatchlistFilterBar(
+                query = filterQuery,
+                onQueryChange = { filterQuery = it },
+                selectedSort = sortOption,
+                onSortChange = { sortOption = it },
+                selectedStatus = statusFilter,
+                onStatusChange = { statusFilter = it },
+                selectedFormat = formatFilter,
+                onFormatChange = { formatFilter = it },
+                selectedGenre = selectedGenre,
+                onGenreChange = { selectedGenre = it }
+            )
         }
 
         if (pinnedItems.isNotEmpty()) {

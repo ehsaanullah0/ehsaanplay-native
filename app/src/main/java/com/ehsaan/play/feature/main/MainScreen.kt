@@ -178,21 +178,30 @@ fun MainScreen(
             String.format(java.util.Locale.US, "%.1f", it)
         }
 
+        var flipTrigger by remember { mutableStateOf(0) }
+        val flipRotation by androidx.compose.animation.core.animateFloatAsState(
+            targetValue = flipTrigger * 360f,
+            animationSpec = androidx.compose.animation.core.tween(durationMillis = 550),
+            label = "random_flip"
+        )
+
         Dialog(
             onDismissRequest = { showRandomDialog = false },
-            properties = DialogProperties(usePlatformDefaultWidth = false)
+            properties = DialogProperties(
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = false
+            )
         ) {
             Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
-                shape = RoundedCornerShape(32.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh
+                modifier = Modifier.fillMaxSize(),
+                color = MaterialTheme.colorScheme.surfaceContainer
             ) {
                 Column(
-                    modifier = Modifier.padding(20.dp),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 24.dp, vertical = 40.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                    verticalArrangement = Arrangement.SpaceBetween
                 ) {
                     // Top bar: Cross (exit) on left, Heart (favorite) on right
                     Row(
@@ -238,14 +247,14 @@ fun MainScreen(
 
                     Box(
                         modifier = Modifier
-                            .width(150.dp)
-                            .height(220.dp)
-                            .clip(RoundedCornerShape(20.dp))
+                            .width(200.dp)
+                            .height(292.dp)
+                            .clip(RoundedCornerShape(24.dp))
                             .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                     ) {
                         livePick.posterPath?.let { path ->
                             AsyncImage(
-                                model = "https://image.tmdb.org/t/p/w342$path",
+                                model = "https://image.tmdb.org/t/p/w500$path",
                                 contentDescription = livePick.title,
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.fillMaxSize()
@@ -313,21 +322,34 @@ fun MainScreen(
                         }
                     }
 
-                    // Bottom pill buttons: Randomize again (red) + Open details (primary)
+                    if (!livePick.overview.isNullOrBlank()) {
+                        Text(
+                            text = livePick.overview,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 4,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+
+                    // Bottom split-pill buttons: Randomize (red) + Open details (primary)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Button(
-                            onClick = { randomPick = pickRandomForTab(selectedItem) },
-                            shape = RoundedCornerShape(18.dp),
+                            onClick = {
+                                flipTrigger += 1
+                                randomPick = pickRandomForTab(selectedItem)
+                            },
+                            shape = RoundedCornerShape(topStart = 28.dp, bottomStart = 28.dp, topEnd = 6.dp, bottomEnd = 6.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.errorContainer,
                                 contentColor = MaterialTheme.colorScheme.onErrorContainer
                             ),
                             modifier = Modifier
                                 .weight(1f)
-                                .height(52.dp)
+                                .height(54.dp)
                         ) {
                             Text("Randomize")
                         }
@@ -345,14 +367,14 @@ fun MainScreen(
                                     }
                                 }
                             },
-                            shape = RoundedCornerShape(18.dp),
+                            shape = RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 28.dp, bottomEnd = 28.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                             ),
                             modifier = Modifier
                                 .weight(1f)
-                                .height(52.dp)
+                                .height(54.dp)
                         ) {
                             Text("Open details")
                         }

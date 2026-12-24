@@ -269,7 +269,7 @@ fun WatchMasterApp() {
                                 if (update != null && !isCheckingUpdate) {
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
                                         Button(
                                             enabled = !isDownloadingUpdate,
@@ -278,7 +278,7 @@ fun WatchMasterApp() {
                                                     Intent(Intent.ACTION_VIEW, Uri.parse(update.releasePageUrl))
                                                 )
                                             },
-                                            shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
+                                            shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, bottomStart = 28.dp, topEnd = 6.dp, bottomEnd = 6.dp),
                                             colors = ButtonDefaults.buttonColors(
                                                 containerColor = MaterialTheme.colorScheme.errorContainer,
                                                 contentColor = MaterialTheme.colorScheme.onErrorContainer
@@ -309,7 +309,7 @@ fun WatchMasterApp() {
                                                     AppUpdater.showUpdateScreen.value = false
                                                 }
                                             },
-                                            shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
+                                            shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 28.dp, bottomEnd = 28.dp),
                                             colors = ButtonDefaults.buttonColors(
                                                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                                                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -324,7 +324,7 @@ fun WatchMasterApp() {
                                 } else if (!isCheckingUpdate) {
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
                                         Button(
                                             onClick = {
@@ -335,7 +335,7 @@ fun WatchMasterApp() {
                                                     )
                                                 )
                                             },
-                                            shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
+                                            shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, bottomStart = 28.dp, topEnd = 6.dp, bottomEnd = 6.dp),
                                             colors = ButtonDefaults.buttonColors(
                                                 containerColor = MaterialTheme.colorScheme.errorContainer,
                                                 contentColor = MaterialTheme.colorScheme.onErrorContainer
@@ -349,7 +349,7 @@ fun WatchMasterApp() {
 
                                         Button(
                                             onClick = { AppUpdater.showUpdateScreen.value = false },
-                                            shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
+                                            shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 28.dp, bottomEnd = 28.dp),
                                             colors = ButtonDefaults.buttonColors(
                                                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                                                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer

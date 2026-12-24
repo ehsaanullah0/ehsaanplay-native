@@ -187,6 +187,15 @@ fun MovieDetailsContent(
                         }
                     }
                     OverviewSection(movieItem.overview)
+                    com.ehsaan.play.core.ui.components.media.TitleProductionDetailsCard(
+                        rows = listOf(
+                            "Runtime" to (movieItem.runtime?.takeIf { it > 0 }?.let { "${it} min" } ?: ""),
+                            "Release Date" to (watchlistItem.releaseDate ?: ""),
+                            "Starring" to (movieItem.credits.cast.take(3).joinToString(", ") { it.name }),
+                            "Rating" to (watchlistItem.avgRating?.takeIf { it > 0.0 }?.let { String.format(java.util.Locale.US, "★ %.1f", it) } ?: ""),
+                            "Status" to watchlistItem.status.name.lowercase().replace("_", " ").replaceFirstChar { it.uppercase() }
+                        )
+                    )
                     NotesSection(
                         watchlistItem.notes.isNullOrBlank(),
                         { viewModel.showNoteDialog(watchlistItem.notes ?: "") },

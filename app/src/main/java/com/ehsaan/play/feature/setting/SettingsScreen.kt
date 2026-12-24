@@ -232,6 +232,42 @@ fun SettingsScreen(navController: NavController) {
                     "Hide tab text labels from the bottom navigation pill",
                     prefs.hideBottomNavLabels
                 ) { prefs.setHideBottomNavLabels(it) }
+
+                var detailCardScale by remember {
+                    mutableStateOf(
+                        com.ehsaan.play.core.utils.PreferencesHelper.getString("detail_poster_scale")
+                            ?.toFloatOrNull() ?: 1.0f
+                    )
+                }
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Details poster size",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "${(detailCardScale * 100).toInt()}%",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    androidx.compose.material3.Slider(
+                        value = detailCardScale,
+                        onValueChange = {
+                            detailCardScale = it
+                            com.ehsaan.play.core.utils.PreferencesHelper.setString("detail_poster_scale", it.toString())
+                        },
+                        valueRange = 0.85f..1.25f,
+                        steps = 3,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
                 SettingsSwitchRow(
                     "Online artwork only",
                     "Stream posters & backdrops directly from TMDB to save storage (off = cache offline)",

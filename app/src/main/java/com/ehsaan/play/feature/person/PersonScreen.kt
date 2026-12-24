@@ -275,11 +275,11 @@ fun PersonScreen(id: Long, navController: NavController) {
 
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
                                         androidx.compose.material3.Button(
                                             onClick = { selectedCredit = null },
-                                            shape = RoundedCornerShape(18.dp),
+                                            shape = RoundedCornerShape(topStart = 28.dp, bottomStart = 28.dp, topEnd = 6.dp, bottomEnd = 6.dp),
                                             colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                                                 containerColor = MaterialTheme.colorScheme.errorContainer,
                                                 contentColor = MaterialTheme.colorScheme.onErrorContainer
@@ -312,7 +312,7 @@ fun PersonScreen(id: Long, navController: NavController) {
                                                     com.ehsaan.play.core.ui.snackbar.SnackbarManager.show("Added \"$cTitle\" to watchlist")
                                                 }
                                             },
-                                            shape = RoundedCornerShape(18.dp),
+                                            shape = RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 28.dp, bottomEnd = 28.dp),
                                             colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                                                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                                                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer

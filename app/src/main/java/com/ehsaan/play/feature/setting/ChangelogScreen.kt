@@ -73,6 +73,39 @@ private fun rememberEhsaanplayChangelog(): List<ChangelogVersion> {
     return remember(cookie9, cookie7, cookie6, cookie4) {
         listOf(
             ChangelogVersion(
+                version = "v1.2.1",
+                items = listOf(
+                    ChangelogItem(
+                        title = "Title & Production Details Card",
+                        description = "Added a themed details card showing Runtime, Release Date, Starring, Rating, and Status without duplicate genre pills.",
+                        icon = R.drawable.description_24px,
+                        badgeShape = cookie9,
+                        colorPair = { it.primaryContainer to it.onPrimaryContainer }
+                    ),
+                    ChangelogItem(
+                        title = "Full-Screen Random Pick & Flip",
+                        description = "Upgraded Random Pick to edge-to-edge full screen with a bigger poster, synopsis, and flip animation on Randomize.",
+                        icon = R.drawable.refresh_24px,
+                        badgeShape = cookie7,
+                        colorPair = { it.tertiaryContainer to it.onTertiaryContainer }
+                    ),
+                    ChangelogItem(
+                        title = "Expressive Split-Pill Buttons",
+                        description = "Applied pill-outer, flat-center split buttons across Add to Watchlist, Random Pick, Details status & Where to watch, Update, and Filter sheets.",
+                        icon = R.drawable.star_24px,
+                        badgeShape = cookie6,
+                        colorPair = { it.secondaryContainer to it.onSecondaryContainer }
+                    ),
+                    ChangelogItem(
+                        title = "Filter & Sort on Movies & Series",
+                        description = "Added Search pill and Filter & Sort bottom sheet with Status, Format, Sort By, and 16 Genres. Also added stepped poster-size slider and fixed Recently Added hide toggle.",
+                        icon = R.drawable.lists_24px,
+                        badgeShape = cookie4,
+                        colorPair = { it.primaryContainer to it.onPrimaryContainer }
+                    )
+                )
+            ),
+            ChangelogVersion(
                 version = "v1.2.0",
                 items = listOf(
                     ChangelogItem(
