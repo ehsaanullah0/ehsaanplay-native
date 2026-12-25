@@ -45,6 +45,17 @@ A native android android based on kotilen and jetpack compose built for movie an
     </td>
   </tr>
   <tr>
+     <td align="center">
+   <img width="720" height="1600" alt="Photo 2026-12-25 23 49 53" src="https://github.com/user-attachments/assets/d2897e9a-e821-461f-89a6-e48fb7b20b39" />
+    </td>
+    <td align="center">
+    <img width="720" height="1600" alt="Photo 2026-12-25 23 52 41" src="https://github.com/user-attachments/assets/1ad6b8b1-4092-43d5-9427-a9b0742d9a45" />
+    </td>
+    <td align="center">
+     <img width="720" height="1600" alt="Photo 2026-12-25 23 53 13" src="https://github.com/user-attachments/assets/9a30568f-2970-44f4-95dc-6d54100ddc68" />
+    </td>
+     </tr>
+     <tr>
     <td align="center">
    <img width="720" height="1600" alt="Photo 2026-12-22 13 55 45" src="https://github.com/user-attachments/assets/6fbe0bd8-1bcc-4db0-b401-0d4c1be4e496" />
     </td>
@@ -54,6 +65,8 @@ A native android android based on kotilen and jetpack compose built for movie an
     <td align="center">
    <img width="720" height="1600" alt="Photo 2026-12-22 14 10 14" src="https://github.com/user-attachments/assets/b2047ee1-6694-4cab-a76e-1101061bf4fa" />
     </td>
+  </tr>
+  
   </tr>
 </table>
 
